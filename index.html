@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DepthCore · 双目深度伪标签数据集总览（V3.3.1 · 991 万通过帧）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #141413;
+  --ink-2: #4B4A45;
+  --ink-3: #8A877F;
+  --ivory: #FAF9F5;
+  --clay: #D97757;
+  --line: rgba(20, 20, 19, .10);
+  --soft: #EFEDE6;
+  --stage: #1B1B19;
+  --nsl: #02A982;
+  --tradsl: #F38A40;
+  --da2: #9972E2;
+  --gt: #488AF3;
+  --lingbot: #D9A62E;
+  --raw: #A8A49A;
+  --ok: #3D7A56;
+  --no: #B4493B;
+  --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text: 700px;
+  --wide: 1120px;
+  --turbograd: linear-gradient(90deg, #30123b 0%, #455bcd 18%, #28bbec 36%, #62fc6b 54%, #fbcc3a 74%, #e84b14 90%, #7a0403 100%);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  padding: 0 max(20px, env(safe-area-inset-right)) 80px max(20px, env(safe-area-inset-left));
+}
+.col {
+  max-width: var(--text);
+  margin: 0 auto;
+}
+.mid {
+  max-width: 960px;
+  margin: 0 auto;
+}
+.wide {
+  max-width: var(--wide);
+  margin: 0 auto;
+}
+
+/* Header */
+header.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 0 8px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.brand-name {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.brand-sub {
+  font-size: 10px;
+  color: var(--ink-3);
+  letter-spacing: 0.08em;
+}
+nav.demo-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+nav.demo-nav a {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  text-decoration: none;
+  transition: color .15s;
+}
+nav.demo-nav a:hover {
+  color: var(--clay);
+}
+
+/* Editorial Typography */
+.intro {
+  padding-top: 56px;
+}
+h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin: 0 0 18px;
+  text-wrap: balance;
+}
+h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 23px;
+  line-height: 1.35;
+  margin: 0 0 8px;
+}
+h3 {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.4;
+  margin: 0;
+}
+.lead {
+  color: var(--ink-2);
+  margin: 0;
+}
+.lead b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.section-head {
+  padding-top: 64px;
+}
+.section-head p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* Hero KPI Strip */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+}
+.kpi-card {
+  background: rgba(255, 255, 255, .52);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.kpi-label {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+.kpi-val {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.kpi-val.clay {
+  color: var(--clay);
+}
+.kpi-sub {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  margin-top: 4px;
+}
+
+/* Cards & Tables (DepthCore .performance-card style) */
+.card {
+  background: rgba(255, 255, 255, .48);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-top: 20px;
+}
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.card-note {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+table.dc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+table.dc-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+  padding: 8px 10px 10px 0;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+table.dc-table td {
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid rgba(20, 20, 19, .06);
+  color: var(--ink-2);
+  vertical-align: middle;
+}
+table.dc-table tr:last-child td {
+  border-bottom: none;
+}
+table.dc-table th.num, table.dc-table td.num {
+  text-align: right;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+table.dc-table td.clay {
+  color: var(--clay);
+  font-weight: 700;
+}
+table.dc-table tr.highlight td:first-child {
+  color: var(--clay);
+}
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+}
+
+/* Path Copy Box */
+.path-row {
+  display: grid;
+  grid-template-columns: 165px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(20, 20, 19, .06);
+}
+.path-row:last-child { border-bottom: none; }
+.path-k {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.path-k small {
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.path-v {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--soft);
+  padding: 6px 10px;
+  border-radius: 7px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.btn-copy {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btn-copy:hover {
+  border-color: var(--clay);
+  color: var(--clay);
+}
+.btn-copy.copied {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+/* Code Block */
+pre.snippet {
+  margin: 14px 0 0;
+  background: var(--stage);
+  color: #EAE8E1;
+  border-radius: 9px;
+  padding: 14px 16px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+pre.snippet .cm { color: #8A877F; }
+pre.snippet .kw { color: #D97757; }
+pre.snippet .st { color: #8FD3A8; }
+
+/* Two-column spec layout */
+.split-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.split-cards .card {
+  margin-top: 0;
+}
+
+/* Dark Showcase Stage (Exact DepthCore style) */
+figure.stage-fig {
+  margin: 26px auto 0;
+}
+.cap-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.cap-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.cap-meta {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.stage {
+  background: var(--stage);
+  border-radius: 12px;
+  padding: 6px;
+}
+.tri-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.tile {
+  position: relative;
+  background: #14191f;
+  border-radius: 6px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  user-select: none;
+  touch-action: none;
+}
+.stage.zoomed .tile {
+  cursor: grab;
+}
+.stage.zoomed.dragging .tile {
+  cursor: grabbing;
+}
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transform-origin: center center;
+  will-change: transform;
+  pointer-events: none;
+}
+.tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(20, 20, 19, .78);
+  backdrop-filter: blur(6px);
+  color: #FAF9F5;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border-left: 3px solid var(--c, var(--nsl));
+  line-height: 1.3;
+  z-index: 2;
+}
+.chip {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(20, 20, 19, .78);
+  backdrop-filter: blur(6px);
+  color: #EAE8E1;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  line-height: 1.35;
+  z-index: 2;
+}
+
+/* Controls Bar (.ctrl + .seg exact DepthCore pill controls) */
+.ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.ctrl-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--soft);
+  padding: 3px;
+  border-radius: 9px;
+  flex-wrap: wrap;
+}
+.seg button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  white-space: nowrap;
+}
+.seg button:hover {
+  color: var(--ink);
+}
+.seg button.active {
+  background: var(--ink);
+  color: var(--ivory);
+}
+select.dc-select {
+  appearance: none;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 28px 7px 11px;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+select.dc-select:focus {
+  outline: 2px solid var(--clay);
+  outline-offset: 1px;
+}
+
+/* Legend bar below stage */
+.dclegend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, .45);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--ink-2);
+  flex-wrap: wrap;
+}
+.legend-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.depthkey {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.depthbar {
+  width: 110px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--turbograd);
+  display: inline-block;
+}
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+.stage-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--clay);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(217, 119, 87, .35);
+  background: rgba(217, 119, 87, .06);
+  transition: all .15s;
+}
+.link-pill:hover {
+  background: var(--clay);
+  color: #fff;
+}
+
+/* 6-Card Multi-Domain Visual Strip */
+.strip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.strip-card {
+  background: rgba(255, 255, 255, .52);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color .15s, transform .15s;
+}
+.strip-card:hover {
+  border-color: var(--clay);
+  transform: translateY(-2px);
+}
+.strip-imgs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: var(--stage);
+  padding: 3px;
+}
+.strip-imgs img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  border-radius: 4px;
+}
+.strip-body {
+  padding: 10px 12px;
+}
+.strip-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.strip-name {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.strip-passed {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--clay);
+}
+.strip-sub {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Catalog Filter Bar & Full 47-Dataset Table */
+.catalog-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.search-input {
+  background: rgba(255, 255, 255, .75);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink);
+  min-width: 240px;
+}
+.search-input:focus {
+  outline: 2px solid var(--clay);
+  outline-offset: 1px;
+}
+.catalog-wrap {
+  overflow-x: auto;
+  margin-top: 14px;
+}
+table.cat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.cat-table th {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+table.cat-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(20, 20, 19, .06);
+  vertical-align: middle;
+  color: var(--ink-2);
+}
+table.cat-table tbody tr:hover {
+  background: rgba(217, 119, 87, .04);
+}
+table.cat-table th.num, table.cat-table td.num {
+  text-align: right;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.badge-domain {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+.oss-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 340px;
+}
+.oss-path {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
+}
+.mini-btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: all .15s;
+}
+.mini-btn:hover {
+  border-color: var(--clay);
+  color: var(--clay);
+}
+.mini-btn.copied {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+tfoot td {
+  font-weight: 600;
+  color: var(--ink) !important;
+  border-top: 1px solid var(--line);
+  padding-top: 12px !important;
+}
+
+/* Footer */
+footer.col {
+  margin-top: 72px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ink-3);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 960px) {
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split-cards { grid-template-columns: 1fr; }
+  .tri-grid { grid-template-columns: 1fr; }
+  .strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .path-row { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (max-width: 600px) {
+  .strip-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <header class="top col">
+    <a class="brand" href="#overview">
+      <svg width="30" height="26" viewBox="0 0 36 30" fill="none" aria-hidden="true">
+        <path d="M4 5L11 9.5H25L32 5V21C32 25 26 28 18 28C10 28 4 25 4 21V5Z" stroke="#141413" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="12.5" cy="16.5" r="4.2" stroke="#141413" stroke-width="1.8"/>
+        <circle cx="23.5" cy="16.5" r="4.2" stroke="#141413" stroke-width="1.8"/>
+        <circle cx="12.5" cy="16.5" r="1.6" fill="#D97757"/>
+        <circle cx="23.5" cy="16.5" r="1.6" fill="#D97757"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">DepthCore</span>
+        <span class="brand-sub">深度核芯科技 · DATA CATALOG</span>
+      </span>
+    </a>
+    <nav class="demo-nav">
+      <a href="#overview">数据总览</a>
+      <a href="#paths">OSS 目录</a>
+      <a href="#spec">数据设置</a>
+      <a href="#samples">标注样片</a>
+      <a href="#catalog">47 库清单</a>
+    </nav>
+  </header>
+
+  <!-- Hero / Overview -->
+  <section class="intro col" id="overview">
+    <h1>真实双目深度伪标签数据集</h1>
+    <p class="lead">
+      <b>基于 Pure-FS 管线（V3.3.1 @ 0.82）在 80 张 RTX PRO 5000 上完成全量生产标注，所有通过帧均已不可变落盘至杭州 OSS。</b>
+      本页汇总 <code>v2_seq / r3</code> 正式配方下全部 47 个真实双目数据集的存储目录、编码格式、过滤与抽帧设置、实标样片，以及<strong>仅统计质检通过帧</strong>的有效数据规模，便于训练与评测团队开箱直接接入。
+    </p>
+
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-label">有效通过帧数（r3）</div>
+        <div class="kpi-val clay">9,908,159</div>
+        <div class="kpi-sub">仅计 V3.3.1 通过帧</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">覆盖双目数据集</div>
+        <div class="kpi-val">47</div>
+        <div class="kpi-sub">动态 4D / 街景 / 具身 / Ego / SLAM</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">有效落盘容量</div>
+        <div class="kpi-val">7.12 TB</div>
+        <div class="kpi-sub">29,139 个 WebDataset Shards</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">输出分辨率档位</div>
+        <div class="kpi-val">6 档</div>
+        <div class="kpi-sub">最高 1920×1080 · 保留序列帧序</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1: OSS Directory & Quick Start -->
+  <section class="section-head col" id="paths">
+    <h2>OSS 存储目录与读取入口</h2>
+    <p>所有标注产物统一以 WebDataset <code>.tar</code> 分片存放在杭州 OSS <code>nsldata</code> 桶下；训练加载请以 <code>tasks_v2_seq_r3.jsonl</code> 内的 <code>task_id</code> 为准，自动排除同目录历史旧任务。</p>
+  </section>
+  <div class="mid">
+    <div class="card">
+      <div class="card-head">
+        <h3>核心路径速查</h3>
+        <span class="card-note">点击右侧一键复制路径</span>
+      </div>
+
+      <div class="path-row">
+        <div class="path-k">标注产出根目录<small>47 库分目录存放</small></div>
+        <div class="path-v">oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/</div>
+        <button class="btn-copy" data-copy="oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/">复制</button>
+      </div>
+      <div class="path-row">
+        <div class="path-k">单库 Shard 路径规则<small>每个 tar 含成组通过帧</small></div>
+        <div class="path-v">oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/&lt;dataset_id&gt;/shards/&lt;task_id&gt;/part-000000.tar</div>
+        <button class="btn-copy" data-copy="oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/<dataset_id>/shards/<task_id>/part-000000.tar">复制</button>
+      </div>
+      <div class="path-row">
+        <div class="path-k">权威 r3 任务清单<small>15,560 tasks · 47 库</small></div>
+        <div class="path-v">oss://nsldata/batch1-30m/prod-labels-v331/_manifest/tasks_v2_seq_r3.jsonl</div>
+        <button class="btn-copy" data-copy="oss://nsldata/batch1-30m/prod-labels-v331/_manifest/tasks_v2_seq_r3.jsonl">复制</button>
+      </div>
+      <div class="path-row">
+        <div class="path-k">任务完成回执<small>含每 shard 路径与通过帧数</small></div>
+        <div class="path-v">oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/_done/&lt;task_id&gt;.json</div>
+        <button class="btn-copy" data-copy="oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/_done/">复制</button>
+      </div>
+      <div class="path-row">
+        <div class="path-k">原始双目输入目录<small>未改动 · 只读源数据</small></div>
+        <div class="path-v">oss://nsldata/batch1-30m/&lt;dataset_id&gt;/</div>
+        <button class="btn-copy" data-copy="oss://nsldata/batch1-30m/">复制</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>单个 <code>.tar</code> 分片内部文件结构与读取示例</h3>
+        <button class="btn-copy" id="copyCodeBtn">复制代码</button>
+      </div>
+      <table class="dc-table">
+        <thead>
+          <tr><th>文件后缀</th><th>格式</th><th>解码与含义</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">&lt;key&gt;.left.jpg</td>
+            <td style="white-space:nowrap">RGB JPEG</td>
+            <td>校正后左目图像，已按目标 <code>target_hw</code> 裁切缩放</td>
+          </tr>
+          <tr class="highlight">
+            <td class="mono">&lt;key&gt;.disp_u16.png</td>
+            <td style="white-space:nowrap">16-bit 无损 PNG</td>
+            <td>像素视差 <code>disp_px = uint16.astype(float32) / 64.0</code>（<code>0</code> 表示无效像素）</td>
+          </tr>
+          <tr>
+            <td class="mono">&lt;key&gt;.mask_u8.png</td>
+            <td style="white-space:nowrap">8-bit 灰度 PNG</td>
+            <td>四级质量掩码：<code>GOLD=0</code> · <code>SILVER=64</code> · <code>IGNORE=128</code> · <code>OCC_NEG=255</code></td>
+          </tr>
+          <tr>
+            <td class="mono">&lt;key&gt;.json</td>
+            <td style="white-space:nowrap">UTF-8 JSON</td>
+            <td><code>sequence_id</code>、<code>frame_idx</code>、<code>timestamp_sec</code>、<code>effective_fps</code>、<code>target_fx_px</code>、<code>crop_box</code> 与全量 QC 指标</td>
+          </tr>
+        </tbody>
+      </table>
+      <pre class="snippet" id="codeSnippet"><span class="kw">import</span> cv2, json, tarfile, numpy <span class="kw">as</span> np
+
+<span class="kw">with</span> tarfile.open(<span class="st">"part-000000.tar"</span>, <span class="st">"r"</span>) <span class="kw">as</span> tf:
+    rgb  = cv2.imdecode(np.frombuffer(tf.extractfile(key + <span class="st">".left.jpg"</span>).read(), np.uint8), cv2.IMREAD_COLOR)
+    disp = cv2.imdecode(np.frombuffer(tf.extractfile(key + <span class="st">".disp_u16.png"</span>).read(), np.uint8), cv2.IMREAD_UNCHANGED).astype(np.float32) / <span class="st">64.0</span>
+    mask = cv2.imdecode(np.frombuffer(tf.extractfile(key + <span class="st">".mask_u8.png"</span>).read(), np.uint8), cv2.IMREAD_UNCHANGED)
+    meta = json.loads(tf.extractfile(key + <span class="st">".json"</span>).read())
+    <span class="cm"># mask 编码: GOLD=0 (高置信监督), SILVER=64 (次置信监督), IGNORE=128 (忽略), OCC_NEG=255 (遮挡负样本)</span>
+    valid_supervision = (mask == 0) | (mask == 64)</pre>
+    </div>
+  </div>
+
+  <!-- Section 2: Data Settings & Volume Breakdown (Passed Only) -->
+  <section class="section-head col" id="spec">
+    <h2>数据标注设置与有效规模分布</h2>
+    <p>全量采用统一质检门槛与无损定点数存储，以下所有规模统计<strong>仅计入通过 V3.3.1 并落盘的有效帧</strong>。</p>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>管线核心配置（Pure-FS V3.3.1）</h3>
+        <span class="card-note">全集群 0 回退 · 0 损坏回执</span>
+      </div>
+      <table class="dc-table">
+        <tbody>
+          <tr><td style="width:170px"><strong>标注引擎</strong></td><td>Pure-FS 双目模型（FoundationStereo + XL 双路一致性验证，加速版 <code>fe1.34.0</code>）</td></tr>
+          <tr><td><strong>准入过滤门槛</strong></td><td><code>V3.3.1 @ min_vis_valid_r = 0.82</code>（叠加左右一致性 LRC、XL 置信度与多尺度冲突块剔除；未通过帧不落盘）</td></tr>
+          <tr><td><strong>视差与掩码精度</strong></td><td><code>uint16 / 64.0</code>（1/64 像素量化，近零误差）+ 4 类语义掩码（<code>GOLD / SILVER / IGNORE / OCC_NEG</code>）</td></tr>
+          <tr><td><strong>视频序列保真</strong></td><td>任务内按原序列保序处理，抽帧后仍可通过 <code>sequence_id</code> + <code>frame_idx</code> + <code>timestamp_sec</code> 完整恢复视频序列</td></tr>
+          <tr><td><strong>推理与落盘尺寸</strong></td><td>1080p / 720p / 960×720 等高清库按最优工作网格推理并还原至目标尺寸落盘，标定 <code>target_fx_px</code> 同步缩放</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="wide">
+    <div class="split-cards">
+      <div class="card">
+        <div class="card-head">
+          <h3>按输出分辨率分布（仅通过帧）</h3>
+          <span class="card-note">工作尺寸 → 落盘目标尺寸</span>
+        </div>
+        <table class="dc-table">
+          <thead>
+            <tr>
+              <th>目标分辨率</th>
+              <th>推理工作尺寸</th>
+              <th class="num">库数</th>
+              <th class="num">通过帧数</th>
+              <th class="num">占比</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight">
+      <td><strong>1920×1080</strong></td>
+      <td class="mono">960×544</td>
+      <td class="num">14</td>
+      <td class="num clay">3,473,389</td>
+      <td class="num">35.1%</td>
+    </tr>
+<tr>
+      <td><strong>1280×720</strong></td>
+      <td class="mono">960×544</td>
+      <td class="num">11</td>
+      <td class="num">1,768,985</td>
+      <td class="num">17.9%</td>
+    </tr>
+<tr>
+      <td><strong>960×720</strong></td>
+      <td class="mono">960×720</td>
+      <td class="num">5</td>
+      <td class="num">264,954</td>
+      <td class="num">2.7%</td>
+    </tr>
+<tr>
+      <td><strong>1280×384</strong></td>
+      <td class="mono">960×288</td>
+      <td class="num">4</td>
+      <td class="num">251,564</td>
+      <td class="num">2.5%</td>
+    </tr>
+<tr>
+      <td><strong>640×480</strong></td>
+      <td class="mono">640×480</td>
+      <td class="num">9</td>
+      <td class="num">4,068,003</td>
+      <td class="num">41.1%</td>
+    </tr>
+<tr>
+      <td><strong>720×320</strong></td>
+      <td class="mono">720×320</td>
+      <td class="num">4</td>
+      <td class="num">81,264</td>
+      <td class="num">0.8%</td>
+    </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>按应用场景域分布（仅通过帧）</h3>
+          <span class="card-note">6 大真实场景域</span>
+        </div>
+        <table class="dc-table">
+          <thead>
+            <tr>
+              <th>场景域</th>
+              <th class="num">库数</th>
+              <th class="num">通过帧数</th>
+              <th class="num">占比</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight">
+      <td><strong>动态 4D</strong></td>
+      <td class="num">3</td>
+      <td class="num clay">4,010,563</td>
+      <td class="num">40.5%</td>
+    </tr>
+<tr>
+      <td><strong>自动驾驶·街景</strong></td>
+      <td class="num">12</td>
+      <td class="num">2,405,194</td>
+      <td class="num">24.3%</td>
+    </tr>
+<tr>
+      <td><strong>机械臂·具身</strong></td>
+      <td class="num">6</td>
+      <td class="num">1,504,028</td>
+      <td class="num">15.2%</td>
+    </tr>
+<tr>
+      <td><strong>第一视角 Ego</strong></td>
+      <td class="num">8</td>
+      <td class="num">1,007,643</td>
+      <td class="num">10.2%</td>
+    </tr>
+<tr>
+      <td><strong>移动机器人·SLAM</strong></td>
+      <td class="num">14</td>
+      <td class="num">814,507</td>
+      <td class="num">8.2%</td>
+    </tr>
+<tr>
+      <td><strong>多光谱·事件</strong></td>
+      <td class="num">4</td>
+      <td class="num">166,224</td>
+      <td class="num">1.7%</td>
+    </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Interactive Annotated Samples Showcase -->
+  <section class="section-head col" id="samples">
+    <h2>已标定样片展示</h2>
+    <p>每个数据集均展示实际落盘的<strong>左目 RGB</strong>、<strong>Pure-FS 视差图（Turbo 色阶）</strong>与 <strong>V3.3.1 掩码叠加图</strong>。支持切换任意 47 个库、浏览多帧样片及同步 <code>1× / 2× / 4×</code> 缩放拖拽查看细节。</p>
+  </section>
+
+  <figure class="wide stage-fig" id="sampleStageFig">
+    <div class="cap-bar">
+      <span class="cap-title" id="stageTitle">49-stereo4d · 动态 4D</span>
+      <span class="cap-meta" id="stageMeta">通过帧 3,950,001 · 640×480</span>
+    </div>
+
+    <div class="stage" id="sampleStage">
+      <div class="tri-grid">
+        <div class="tile" data-tile="rgb">
+          <span class="tag" style="--c: var(--nsl)">Left RGB</span>
+          <img id="imgRgb" alt="Left RGB">
+          <span class="chip" id="chipRgb">—</span>
+        </div>
+        <div class="tile" data-tile="disp">
+          <span class="tag" style="--c: var(--gt)">Pure-FS Disparity</span>
+          <img id="imgDisp" alt="Pure-FS Disparity">
+          <span class="chip" id="chipDisp">—</span>
+        </div>
+        <div class="tile" data-tile="mask">
+          <span class="tag" style="--c: var(--clay)">V3.3.1 Mask Overlay</span>
+          <img id="imgMask" alt="V3.3.1 Mask Overlay">
+          <span class="chip" id="chipMask">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <div class="seg" id="featuredSeg"></div>
+      <div class="ctrl-r">
+        <select class="dc-select" id="allDatasetSelect" aria-label="选择全部 47 个数据集"></select>
+        <div class="seg" id="sampleIdxSeg"></div>
+        <div class="seg" id="zoomSeg">
+          <button type="button" data-zoom="1" class="active">1×</button>
+          <button type="button" data-zoom="2">2×</button>
+          <button type="button" data-zoom="4">4×</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dclegend">
+      <div class="legend-group">
+        <span class="depthkey">
+          <span>视差低</span>
+          <i class="depthbar"></i>
+          <span>视差高（per-frame p2–p98）</span>
+        </span>
+        <span><i class="dot" style="background:#64be78"></i>GOLD (0)</span>
+        <span><i class="dot" style="background:#28d2dc"></i>SILVER (64)</span>
+        <span><i class="dot" style="background:#f5a51e"></i>OCC_NEG (255)</span>
+        <span><i class="dot" style="background:#eb4141"></i>IGNORE (128)</span>
+      </div>
+      <div class="stage-actions">
+        <button class="btn-copy" id="copyStageOss">复制当前库 OSS 目录</button>
+        <button type="button" class="link-pill" id="toggleAll6Btn">展开本库 6 帧总览 ▾</button>
+      </div>
+    </div>
+
+    <div id="all6Drawer" style="display:none;margin-top:12px" class="card"><div class="card-head"><h3 id="all6Title">当前库 6 帧样片总览</h3><span class="card-note">点击任意帧载入上方 1×/2×/4× 缩放舞台</span></div><div id="all6Grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div></div>
+
+    <!-- 6-Card Multi-Domain Visual Strip -->
+    <div class="strip-grid" id="stripGrid"></div>
+  </figure>
+
+  <!-- Section 4: Full 47-Dataset Directory Catalog -->
+  <section class="section-head col" id="catalog">
+    <h2>全部 47 个数据集目录与有效通过帧清单</h2>
+    <p>按有效通过帧数降序排列，支持按名称搜索、按分辨率或场景域筛选；每行均可一键复制标注产出 OSS 目录，或直接载入上方舞台查看样片。</p>
+  </section>
+
+  <div class="wide">
+    <div class="catalog-controls">
+      <input class="search-input" id="catSearch" type="search" placeholder="搜索数据集名称、场景或 OSS 路径…">
+      <div class="seg" id="resFilterSeg">
+        <button type="button" data-res="ALL" class="active">全部分辨率</button>
+        <button type="button" data-res="1920×1080">1080p</button>
+        <button type="button" data-res="1280×720">720p</button>
+        <button type="button" data-res="960×720">960×720</button>
+        <button type="button" data-res="1280×384">1280×384</button>
+        <button type="button" data-res="640×480">640×480</button>
+        <button type="button" data-res="720×320">720×320</button>
+      </div>
+    </div>
+    <div class="catalog-controls" style="margin-top:8px">
+      <div class="seg" id="domainFilterSeg">
+        <button type="button" data-dom="ALL" class="active">全部场景域</button>
+        <button type="button" data-dom="动态 4D">动态 4D</button>
+        <button type="button" data-dom="自动驾驶·街景">自动驾驶·街景</button>
+        <button type="button" data-dom="机械臂·具身">机械臂·具身</button>
+        <button type="button" data-dom="第一视角 Ego">第一视角 Ego</button>
+        <button type="button" data-dom="移动机器人·SLAM">移动机器人·SLAM</button>
+        <button type="button" data-dom="多光谱·事件">多光谱·事件</button>
+      </div>
+      <span class="card-note" id="catCountNote">显示 47 / 47 个数据集</span>
+    </div>
+
+    <div class="card" style="padding: 12px 14px; margin-top: 12px;">
+      <div class="catalog-wrap">
+        <table class="cat-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>数据集 / 场景</th>
+              <th>分辨率（工作 → 输出）</th>
+              <th>抽帧 / 序列</th>
+              <th class="num">通过帧数</th>
+              <th>标注产出目录（前缀 <code>oss://nsldata/batch1-30m/prod-labels-v331/</code>）</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="catBody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" id="catFootLabel">当前筛选合计（仅统计通过帧）</td>
+              <td class="num clay" id="catFootPassed">9,908,159</td>
+              <td colspan="2" class="mono" style="font-size:11.5px;color:var(--ink-3)">oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer class="col">
+    <span>北京深度核芯科技有限公司 · DepthCore Intelligence</span>
+    <span class="mono">prod30m-v331 · v2_seq/r3 · 2026-12-11</span>
+  </footer>
+
+</div>
+
+<script>
+const CATALOG = {"total_passed": 9908159, "total_datasets": 47, "total_shards": 29139, "total_gb": 7124.11, "featured_ids": ["49-stereo4d", "2617937935-pit30m-stereo", "9-droid", "90-egoviz-120", "670909077-canoe", "21-sanpo-real", "27-fomo", "654957863-ego-1k", "950489213-ms2-nir-stereo", "71-newer-college"], "featured_labels": {"49-stereo4d": "Stereo4D", "2617937935-pit30m-stereo": "Pit30M", "9-droid": "DROID", "90-egoviz-120": "EgoViz-120", "670909077-canoe": "CANOE", "21-sanpo-real": "SANPO", "27-fomo": "FoMo", "654957863-ego-1k": "Ego-1K", "950489213-ms2-nir-stereo": "MS2-NIR", "71-newer-college": "Newer College"}, "strip_ids": ["49-stereo4d", "2617937935-pit30m-stereo", "9-droid", "90-egoviz-120", "670909077-canoe", "950489213-ms2-nir-stereo"], "datasets": [{"rank": 1, "id": "49-stereo4d", "short": "stereo4d", "domain": "动态 4D", "desc": "Stereo4D 互联网动态场景 4D 双目片段", "passed": 3950001, "target_res": "640×480", "work_res": "640×480", "sampling": "15 fps", "sequences": 78878, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/49-stereo4d/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/49-stereo4d/", "qa_page": "49-stereo4d/index.html", "samples": [{"order": 1, "rgb": "assets/49-stereo4d/01_rgb.jpg", "disp": "assets/49-stereo4d/01_disp.jpg", "mask": "assets/49-stereo4d/01_mask.jpg", "seq": "VuZFiKAbbEI_78478478-left_rectified.mp4", "frame_idx": 152, "eff_fps": 15.0, "stride": 2, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.0, "disp_max": 40.3, "vis_valid_r": 84.2, "gold_r": 73.4, "lrc_pass_r": 87.7}, {"order": 7, "rgb": "assets/49-stereo4d/07_rgb.jpg", "disp": "assets/49-stereo4d/07_disp.jpg", "mask": "assets/49-stereo4d/07_mask.jpg", "seq": "WIl9OGx1Lk4_28428428-left_rectified.mp4", "frame_idx": 176, "eff_fps": 15.0, "stride": 2, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.0, "disp_max": 11.7, "vis_valid_r": 92.9, "gold_r": 89.8, "lrc_pass_r": 93.8}, {"order": 13, "rgb": "assets/49-stereo4d/13_rgb.jpg", "disp": "assets/49-stereo4d/13_disp.jpg", "mask": "assets/49-stereo4d/13_mask.jpg", "seq": "7P5MEQEfZm8_320286954-left_rectified.mp4", "frame_idx": 98, "eff_fps": 15.0, "stride": 2, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.0, "disp_max": 18.6, "vis_valid_r": 94.0, "gold_r": 79.3, "lrc_pass_r": 94.0}, {"order": 18, "rgb": "assets/49-stereo4d/18_rgb.jpg", "disp": "assets/49-stereo4d/18_disp.jpg", "mask": "assets/49-stereo4d/18_mask.jpg", "seq": "UW-O_CAmMAs_215281949-left_rectified.mp4", "frame_idx": 128, "eff_fps": 15.0, "stride": 2, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 3.0, "disp_max": 18.9, "vis_valid_r": 92.3, "gold_r": 90.5, "lrc_pass_r": 91.6}, {"order": 24, "rgb": "assets/49-stereo4d/24_rgb.jpg", "disp": "assets/49-stereo4d/24_disp.jpg", "mask": "assets/49-stereo4d/24_mask.jpg", "seq": "3UkubxmgAXk_520687354-left_rectified.mp4", "frame_idx": 58, "eff_fps": 15.0, "stride": 2, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.0, "disp_max": 8.8, "vis_valid_r": 90.3, "gold_r": 81.7, "lrc_pass_r": 90.4}, {"order": 30, "rgb": "assets/49-stereo4d/30_rgb.jpg", "disp": "assets/49-stereo4d/30_disp.jpg", "mask": "assets/49-stereo4d/30_mask.jpg", "seq": "3GI7ugXNpVk_413279947-left_rectified.mp4", "frame_idx": 86, "eff_fps": 15.0, "stride": 2, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.0, "disp_max": 17.8, "vis_valid_r": 97.4, "gold_r": 93.2, "lrc_pass_r": 97.3}]}, {"rank": 2, "id": "2617937935-pit30m-stereo", "short": "pit30m-stereo", "domain": "自动驾驶·街景", "desc": "Pit30M 城市车载 1080p 高清双目道路", "passed": 1986430, "target_res": "1920×1080", "work_res": "960×544", "sampling": "stride 2", "sequences": 372439, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/2617937935-pit30m-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/2617937935-pit30m-stereo/", "qa_page": "2617937935-pit30m-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/2617937935-pit30m-stereo/01_rgb.jpg", "disp": "assets/2617937935-pit30m-stereo/01_disp.jpg", "mask": "assets/2617937935-pit30m-stereo/01_mask.jpg", "seq": "38a5238f-3067-4453-df57-e41914c80950/cameras/hdcam_12_mi", "frame_idx": 5, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 2.5, "disp_max": 160.2, "vis_valid_r": 92.4, "gold_r": 87.7, "lrc_pass_r": 92.3}, {"order": 7, "rgb": "assets/2617937935-pit30m-stereo/07_rgb.jpg", "disp": "assets/2617937935-pit30m-stereo/07_disp.jpg", "mask": "assets/2617937935-pit30m-stereo/07_mask.jpg", "seq": "1444fe42-a6fb-4700-f1d0-d5e4a35924e0/cameras/hdcam_12_mi", "frame_idx": 6, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 8.1, "disp_max": 99.9, "vis_valid_r": 88.6, "gold_r": 84.4, "lrc_pass_r": 89.7}, {"order": 13, "rgb": "assets/2617937935-pit30m-stereo/13_rgb.jpg", "disp": "assets/2617937935-pit30m-stereo/13_disp.jpg", "mask": "assets/2617937935-pit30m-stereo/13_mask.jpg", "seq": "c04c6886-5633-45c8-cc05-30e71a90401d/cameras/hdcam_12_mi", "frame_idx": 6, "eff_fps": null, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 101.9, "vis_valid_r": 90.5, "gold_r": 85.1, "lrc_pass_r": 92.4}, {"order": 18, "rgb": "assets/2617937935-pit30m-stereo/18_rgb.jpg", "disp": "assets/2617937935-pit30m-stereo/18_disp.jpg", "mask": "assets/2617937935-pit30m-stereo/18_mask.jpg", "seq": "2d09fa73-75a5-4d0b-fd85-e05f747c425c/cameras/hdcam_12_mi", "frame_idx": 1, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 7.1, "disp_max": 107.5, "vis_valid_r": 98.4, "gold_r": 95.3, "lrc_pass_r": 96.6}, {"order": 24, "rgb": "assets/2617937935-pit30m-stereo/24_rgb.jpg", "disp": "assets/2617937935-pit30m-stereo/24_disp.jpg", "mask": "assets/2617937935-pit30m-stereo/24_mask.jpg", "seq": "10ef7e7d-d040-44d6-c475-f08ac102a4a6/cameras/hdcam_12_mi", "frame_idx": 8, "eff_fps": null, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 101.2, "vis_valid_r": 88.9, "gold_r": 83.2, "lrc_pass_r": 92.2}, {"order": 30, "rgb": "assets/2617937935-pit30m-stereo/30_rgb.jpg", "disp": "assets/2617937935-pit30m-stereo/30_disp.jpg", "mask": "assets/2617937935-pit30m-stereo/30_mask.jpg", "seq": "0faf71a3-69bf-49e8-f1a0-f3112ad305fd/cameras/hdcam_12_mi", "frame_idx": 6, "eff_fps": null, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 103.6, "vis_valid_r": 97.8, "gold_r": 94.6, "lrc_pass_r": 96.3}]}, {"rank": 3, "id": "9-droid", "short": "droid", "domain": "机械臂·具身", "desc": "DROID 多场景桌面机械臂操作双目", "passed": 1233432, "target_res": "1280×720", "work_res": "960×544", "sampling": "15 fps", "sequences": 10776, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/9-droid/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/9-droid/", "qa_page": "9-droid/index.html", "samples": [{"order": 1, "rgb": "assets/9-droid/01_rgb.jpg", "disp": "assets/9-droid/01_disp.jpg", "mask": "assets/9-droid/01_mask.jpg", "seq": "TRI/success/2023-08-22/Tue_Aug_22_10:44:21_2023/recordin", "frame_idx": 254, "eff_fps": 15.0, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 25.4, "disp_max": 180.8, "vis_valid_r": 83.1, "gold_r": 75.1, "lrc_pass_r": 83.8}, {"order": 7, "rgb": "assets/9-droid/07_rgb.jpg", "disp": "assets/9-droid/07_disp.jpg", "mask": "assets/9-droid/07_mask.jpg", "seq": "REAL/success/2023-05-30/Tue_May_30_16:06:32_2023/recordi", "frame_idx": 86, "eff_fps": 15.0, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 22.6, "disp_max": 162.3, "vis_valid_r": 83.2, "gold_r": 76.7, "lrc_pass_r": 81.4}, {"order": 13, "rgb": "assets/9-droid/13_rgb.jpg", "disp": "assets/9-droid/13_disp.jpg", "mask": "assets/9-droid/13_mask.jpg", "seq": "CLVR/success/2023-05-18/Thu_May_18_17:49:29_2023/recordi", "frame_idx": 150, "eff_fps": 15.0, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 22.6, "disp_max": 193.2, "vis_valid_r": 86.4, "gold_r": 76.9, "lrc_pass_r": 82.8}, {"order": 18, "rgb": "assets/9-droid/18_rgb.jpg", "disp": "assets/9-droid/18_disp.jpg", "mask": "assets/9-droid/18_mask.jpg", "seq": "IRIS/success/2023-05-19/Fri_May_19_10:30:39_2023/recordi", "frame_idx": 14, "eff_fps": 15.0, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 15.2, "disp_max": 155.2, "vis_valid_r": 83.7, "gold_r": 74.9, "lrc_pass_r": 81.8}, {"order": 24, "rgb": "assets/9-droid/24_rgb.jpg", "disp": "assets/9-droid/24_disp.jpg", "mask": "assets/9-droid/24_mask.jpg", "seq": "AUTOLab/success/2023-07-26/Wed_Jul_26_16:44:49_2023/reco", "frame_idx": 26, "eff_fps": 15.0, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 5.9, "disp_max": 165.3, "vis_valid_r": 88.1, "gold_r": 79.6, "lrc_pass_r": 85.0}, {"order": 30, "rgb": "assets/9-droid/30_rgb.jpg", "disp": "assets/9-droid/30_disp.jpg", "mask": "assets/9-droid/30_mask.jpg", "seq": "TRI/success/2023-10-19/Thu_Oct_19_15:33:12_2023/recordin", "frame_idx": 176, "eff_fps": 15.0, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 24.0, "disp_max": 145.8, "vis_valid_r": 94.0, "gold_r": 82.5, "lrc_pass_r": 85.4}]}, {"rank": 4, "id": "90-egoviz-120", "short": "egoviz-120", "domain": "第一视角 Ego", "desc": "EgoViz-120 1080p 头戴 ZED 第一视角活动", "passed": 374388, "target_res": "1920×1080", "work_res": "960×544", "sampling": "15 fps", "sequences": 1106, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/90-egoviz-120/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/90-egoviz-120/", "qa_page": "90-egoviz-120/index.html", "samples": [{"order": 1, "rgb": "assets/90-egoviz-120/01_rgb.jpg", "disp": "assets/90-egoviz-120/01_disp.jpg", "mask": "assets/90-egoviz-120/01_mask.jpg", "seq": "/ego/zed_head/right/image/compressed", "frame_idx": 2086, "eff_fps": 15.0, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 43.0, "disp_max": 483.0, "vis_valid_r": 82.1, "gold_r": 67.1, "lrc_pass_r": 79.2}, {"order": 7, "rgb": "assets/90-egoviz-120/07_rgb.jpg", "disp": "assets/90-egoviz-120/07_disp.jpg", "mask": "assets/90-egoviz-120/07_mask.jpg", "seq": "/ego/zed_head/right/image/compressed", "frame_idx": 180, "eff_fps": 15.0, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 69.2, "disp_max": 523.8, "vis_valid_r": 82.7, "gold_r": 63.7, "lrc_pass_r": 76.3}, {"order": 13, "rgb": "assets/90-egoviz-120/13_rgb.jpg", "disp": "assets/90-egoviz-120/13_disp.jpg", "mask": "assets/90-egoviz-120/13_mask.jpg", "seq": "/ego/zed_head/right/image/compressed", "frame_idx": 82, "eff_fps": 15.0, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 78.8, "disp_max": 218.1, "vis_valid_r": 92.4, "gold_r": 78.5, "lrc_pass_r": 88.2}, {"order": 18, "rgb": "assets/90-egoviz-120/18_rgb.jpg", "disp": "assets/90-egoviz-120/18_disp.jpg", "mask": "assets/90-egoviz-120/18_mask.jpg", "seq": "/ego/zed_head/right/image/compressed", "frame_idx": 594, "eff_fps": 15.0, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 57.7, "disp_max": 410.5, "vis_valid_r": 87.0, "gold_r": 75.9, "lrc_pass_r": 82.8}, {"order": 24, "rgb": "assets/90-egoviz-120/24_rgb.jpg", "disp": "assets/90-egoviz-120/24_disp.jpg", "mask": "assets/90-egoviz-120/24_mask.jpg", "seq": "/ego/zed_head/right/image/compressed", "frame_idx": 2214, "eff_fps": 15.0, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 54.9, "disp_max": 464.6, "vis_valid_r": 84.5, "gold_r": 72.2, "lrc_pass_r": 80.5}, {"order": 30, "rgb": "assets/90-egoviz-120/30_rgb.jpg", "disp": "assets/90-egoviz-120/30_disp.jpg", "mask": "assets/90-egoviz-120/30_mask.jpg", "seq": "/ego/zed_head/right/image/compressed", "frame_idx": 43046, "eff_fps": 15.0, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 58.1, "disp_max": 474.9, "vis_valid_r": 83.6, "gold_r": 69.7, "lrc_pass_r": 80.5}]}, {"rank": 5, "id": "670909077-canoe", "short": "canoe", "domain": "移动机器人·SLAM", "desc": "CANOE 户外大场景高分辨率双目序列", "passed": 366588, "target_res": "1920×1080", "work_res": "960×544", "sampling": "stride 1", "sequences": 8, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/670909077-canoe/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/670909077-canoe/", "qa_page": "670909077-canoe/index.html", "samples": [{"order": 1, "rgb": "assets/670909077-canoe/01_rgb.jpg", "disp": "assets/670909077-canoe/01_disp.jpg", "mask": "assets/670909077-canoe/01_mask.jpg", "seq": "canoe-2025-08-28-14-50/cam_left", "frame_idx": 446, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 279.6, "vis_valid_r": 94.2, "gold_r": 88.7, "lrc_pass_r": 91.7}, {"order": 7, "rgb": "assets/670909077-canoe/07_rgb.jpg", "disp": "assets/670909077-canoe/07_disp.jpg", "mask": "assets/670909077-canoe/07_mask.jpg", "seq": "canoe-2025-08-20-18-07/cam_left", "frame_idx": 71299, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 273.4, "vis_valid_r": 94.5, "gold_r": 88.2, "lrc_pass_r": 93.1}, {"order": 13, "rgb": "assets/670909077-canoe/13_rgb.jpg", "disp": "assets/670909077-canoe/13_disp.jpg", "mask": "assets/670909077-canoe/13_mask.jpg", "seq": "canoe-2025-08-20-16-07/cam_left", "frame_idx": 9038, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 276.2, "vis_valid_r": 95.6, "gold_r": 84.8, "lrc_pass_r": 93.1}, {"order": 18, "rgb": "assets/670909077-canoe/18_rgb.jpg", "disp": "assets/670909077-canoe/18_disp.jpg", "mask": "assets/670909077-canoe/18_mask.jpg", "seq": "canoe-2025-08-21-14-08/cam_left", "frame_idx": 26468, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 283.6, "vis_valid_r": 93.6, "gold_r": 75.9, "lrc_pass_r": 92.7}, {"order": 24, "rgb": "assets/670909077-canoe/24_rgb.jpg", "disp": "assets/670909077-canoe/24_disp.jpg", "mask": "assets/670909077-canoe/24_mask.jpg", "seq": "canoe-2025-08-28-14-13/cam_left", "frame_idx": 357, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 311.0, "vis_valid_r": 90.5, "gold_r": 86.9, "lrc_pass_r": 87.9}, {"order": 30, "rgb": "assets/670909077-canoe/30_rgb.jpg", "disp": "assets/670909077-canoe/30_disp.jpg", "mask": "assets/670909077-canoe/30_mask.jpg", "seq": "canoe-2025-08-21-11-31/cam_left", "frame_idx": 62959, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 267.7, "vis_valid_r": 95.4, "gold_r": 90.0, "lrc_pass_r": 93.0}]}, {"rank": 6, "id": "21-sanpo-real", "short": "sanpo-real", "domain": "第一视角 Ego", "desc": "SANPO-Real 户外行走胸戴/头戴高清双目", "passed": 269582, "target_res": "1920×1080", "work_res": "960×544", "sampling": "stride 1", "sequences": 934, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/21-sanpo-real/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/21-sanpo-real/", "qa_page": "21-sanpo-real/index.html", "samples": [{"order": 1, "rgb": "assets/21-sanpo-real/01_rgb.jpg", "disp": "assets/21-sanpo-real/01_disp.jpg", "mask": "assets/21-sanpo-real/01_mask.jpg", "seq": "xcYGnrtBHdZpXbTM6CDF6uesDhndyJMe/camera_chest/left/video", "frame_idx": 129, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 8.6, "disp_max": 66.9, "vis_valid_r": 84.6, "gold_r": 71.5, "lrc_pass_r": 94.1}, {"order": 7, "rgb": "assets/21-sanpo-real/07_rgb.jpg", "disp": "assets/21-sanpo-real/07_disp.jpg", "mask": "assets/21-sanpo-real/07_mask.jpg", "seq": "pDqaZ8h0HqfyQZIlyLByCEqDcQIOjvyT/camera_head/left/video_", "frame_idx": 34, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 21.9, "vis_valid_r": 97.0, "gold_r": 94.9, "lrc_pass_r": 97.4}, {"order": 13, "rgb": "assets/21-sanpo-real/13_rgb.jpg", "disp": "assets/21-sanpo-real/13_disp.jpg", "mask": "assets/21-sanpo-real/13_mask.jpg", "seq": "RbmdRLuI605cpRaLZzwOwDM9f1N5mfz1/camera_chest/left/video", "frame_idx": 104, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 4.9, "disp_max": 78.1, "vis_valid_r": 93.0, "gold_r": 89.0, "lrc_pass_r": 94.4}, {"order": 18, "rgb": "assets/21-sanpo-real/18_rgb.jpg", "disp": "assets/21-sanpo-real/18_disp.jpg", "mask": "assets/21-sanpo-real/18_mask.jpg", "seq": "J30YHSYhXb5mimpOYoTi4WcJV0uEjBi5/camera_head/left/video_", "frame_idx": 380, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 19.0, "vis_valid_r": 94.4, "gold_r": 91.5, "lrc_pass_r": 96.3}, {"order": 24, "rgb": "assets/21-sanpo-real/24_rgb.jpg", "disp": "assets/21-sanpo-real/24_disp.jpg", "mask": "assets/21-sanpo-real/24_mask.jpg", "seq": "pP-G4XozFGNXutWqJlcE7muc2hjUZJrI/camera_chest/left/video", "frame_idx": 113, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 61.0, "vis_valid_r": 97.3, "gold_r": 92.6, "lrc_pass_r": 97.3}, {"order": 30, "rgb": "assets/21-sanpo-real/30_rgb.jpg", "disp": "assets/21-sanpo-real/30_disp.jpg", "mask": "assets/21-sanpo-real/30_mask.jpg", "seq": "atIg5ANUF3-U-qtg6rr4-C_LU-PzH4xY/camera_head/left/video_", "frame_idx": 428, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 26.2, "vis_valid_r": 98.0, "gold_r": 96.1, "lrc_pass_r": 98.4}]}, {"rank": 7, "id": "27-fomo", "short": "fomo", "domain": "自动驾驶·街景", "desc": "FoMo 越野与全季节无人车双目", "passed": 198839, "target_res": "1920×1080", "work_res": "960×544", "sampling": "stride 1", "sequences": 54, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/27-fomo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/27-fomo/", "qa_page": "27-fomo/index.html", "samples": [{"order": 1, "rgb": "assets/27-fomo/01_rgb.jpg", "disp": "assets/27-fomo/01_disp.jpg", "mask": "assets/27-fomo/01_mask.jpg", "seq": "2024-11-28/magenta_2024-11-28-12-31/zedx_left", "frame_idx": 2790, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 6.8, "disp_max": 139.2, "vis_valid_r": 89.9, "gold_r": 75.4, "lrc_pass_r": 90.3}, {"order": 7, "rgb": "assets/27-fomo/07_rgb.jpg", "disp": "assets/27-fomo/07_disp.jpg", "mask": "assets/27-fomo/07_mask.jpg", "seq": "2025-01-10/magenta_2025-01-10-11-05/zedx_left", "frame_idx": 4114, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 1.0, "disp_max": 97.2, "vis_valid_r": 96.1, "gold_r": 87.4, "lrc_pass_r": 98.0}, {"order": 13, "rgb": "assets/27-fomo/13_rgb.jpg", "disp": "assets/27-fomo/13_disp.jpg", "mask": "assets/27-fomo/13_mask.jpg", "seq": "2025-03-10/orange_2025-03-14-09-07/zedx_left", "frame_idx": 3010, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 89.2, "vis_valid_r": 91.8, "gold_r": 80.7, "lrc_pass_r": 96.8}, {"order": 18, "rgb": "assets/27-fomo/18_rgb.jpg", "disp": "assets/27-fomo/18_disp.jpg", "mask": "assets/27-fomo/18_mask.jpg", "seq": "2025-03-10/orange_2025-03-14-09-07/zedx_left", "frame_idx": 3133, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.8, "disp_max": 101.8, "vis_valid_r": 93.8, "gold_r": 82.9, "lrc_pass_r": 96.7}, {"order": 24, "rgb": "assets/27-fomo/24_rgb.jpg", "disp": "assets/27-fomo/24_disp.jpg", "mask": "assets/27-fomo/24_mask.jpg", "seq": "2025-01-29/orange_2025-01-30-09-07/zedx_left", "frame_idx": 14624, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 130.6, "vis_valid_r": 94.6, "gold_r": 84.9, "lrc_pass_r": 96.1}, {"order": 30, "rgb": "assets/27-fomo/30_rgb.jpg", "disp": "assets/27-fomo/30_disp.jpg", "mask": "assets/27-fomo/30_mask.jpg", "seq": "2025-11-03/magenta_2025-11-03-20-32/zedx_left", "frame_idx": 187, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 2.6, "disp_max": 102.4, "vis_valid_r": 88.5, "gold_r": 74.4, "lrc_pass_r": 95.6}]}, {"rank": 8, "id": "654957863-ego-1k", "short": "ego-1k", "domain": "第一视角 Ego", "desc": "Ego-1K 第一视角室内外长序列双目", "passed": 167796, "target_res": "960×720", "work_res": "960×720", "sampling": "stride 1", "sequences": 5273, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/654957863-ego-1k/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/654957863-ego-1k/", "qa_page": "654957863-ego-1k/index.html", "samples": [{"order": 1, "rgb": "assets/654957863-ego-1k/01_rgb.jpg", "disp": "assets/654957863-ego-1k/01_disp.jpg", "mask": "assets/654957863-ego-1k/01_mask.jpg", "seq": "facebook/ego-1k/shards/train/670680265625215/67068026562", "frame_idx": 23, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 5.9, "disp_max": 108.1, "vis_valid_r": 91.4, "gold_r": 74.7, "lrc_pass_r": 90.5}, {"order": 7, "rgb": "assets/654957863-ego-1k/07_rgb.jpg", "disp": "assets/654957863-ego-1k/07_disp.jpg", "mask": "assets/654957863-ego-1k/07_mask.jpg", "seq": "facebook/ego-1k/shards/train/665685989133562/66568598913", "frame_idx": 8, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 6.3, "disp_max": 141.6, "vis_valid_r": 91.8, "gold_r": 84.5, "lrc_pass_r": 88.8}, {"order": 13, "rgb": "assets/654957863-ego-1k/13_rgb.jpg", "disp": "assets/654957863-ego-1k/13_disp.jpg", "mask": "assets/654957863-ego-1k/13_mask.jpg", "seq": "facebook/ego-1k/shards/train/569496459468853/56949645946", "frame_idx": 29, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 4.2, "disp_max": 75.1, "vis_valid_r": 94.2, "gold_r": 87.3, "lrc_pass_r": 92.2}, {"order": 18, "rgb": "assets/654957863-ego-1k/18_rgb.jpg", "disp": "assets/654957863-ego-1k/18_disp.jpg", "mask": "assets/654957863-ego-1k/18_mask.jpg", "seq": "facebook/ego-1k/shards/train/523789177400264/52378917740", "frame_idx": 27, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 2.8, "disp_max": 136.2, "vis_valid_r": 90.6, "gold_r": 82.0, "lrc_pass_r": 87.5}, {"order": 24, "rgb": "assets/654957863-ego-1k/24_rgb.jpg", "disp": "assets/654957863-ego-1k/24_disp.jpg", "mask": "assets/654957863-ego-1k/24_mask.jpg", "seq": "facebook/ego-1k/shards/test/522892520835343/522892520835", "frame_idx": 2, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 6.4, "disp_max": 77.5, "vis_valid_r": 92.2, "gold_r": 87.2, "lrc_pass_r": 91.9}, {"order": 30, "rgb": "assets/654957863-ego-1k/30_rgb.jpg", "disp": "assets/654957863-ego-1k/30_disp.jpg", "mask": "assets/654957863-ego-1k/30_mask.jpg", "seq": "facebook/ego-1k/shards/train/1154002696213770/1154002696", "frame_idx": 28, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 2.5, "disp_max": 78.2, "vis_valid_r": 92.3, "gold_r": 83.3, "lrc_pass_r": 93.3}]}, {"rank": 9, "id": "2402052255-vortex-eppendorf-zedx-stereo", "short": "vortex-eppendorf-zedx-stereo", "domain": "机械臂·具身", "desc": "Vortex Eppendorf ZED-X 实验台操作", "passed": 152556, "target_res": "1280×720", "work_res": "960×544", "sampling": "6.7 fps", "sequences": 496, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/2402052255-vortex-eppendorf-zedx-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/2402052255-vortex-eppendorf-zedx-stereo/", "qa_page": "2402052255-vortex-eppendorf-zedx-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/2402052255-vortex-eppendorf-zedx-stereo/01_rgb.jpg", "disp": "assets/2402052255-vortex-eppendorf-zedx-stereo/01_disp.jpg", "mask": "assets/2402052255-vortex-eppendorf-zedx-stereo/01_mask.jpg", "seq": "smerkd/bench_vortex_eppendorf_stereo_apr/videos/observat", "frame_idx": 24, "eff_fps": 6.7, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 21.1, "disp_max": 75.1, "vis_valid_r": 95.1, "gold_r": 89.4, "lrc_pass_r": 92.2}, {"order": 7, "rgb": "assets/2402052255-vortex-eppendorf-zedx-stereo/07_rgb.jpg", "disp": "assets/2402052255-vortex-eppendorf-zedx-stereo/07_disp.jpg", "mask": "assets/2402052255-vortex-eppendorf-zedx-stereo/07_mask.jpg", "seq": "smerkd/bench_vortex_eppendorf_stereo_apr/videos/observat", "frame_idx": 99, "eff_fps": 6.7, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 21.3, "disp_max": 85.3, "vis_valid_r": 94.6, "gold_r": 89.2, "lrc_pass_r": 91.9}, {"order": 13, "rgb": "assets/2402052255-vortex-eppendorf-zedx-stereo/13_rgb.jpg", "disp": "assets/2402052255-vortex-eppendorf-zedx-stereo/13_disp.jpg", "mask": "assets/2402052255-vortex-eppendorf-zedx-stereo/13_mask.jpg", "seq": "smerkd/bench_vortex_eppendorf_stereo_apr/videos/observat", "frame_idx": 414, "eff_fps": 6.7, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 21.1, "disp_max": 82.2, "vis_valid_r": 95.4, "gold_r": 89.1, "lrc_pass_r": 92.6}, {"order": 18, "rgb": "assets/2402052255-vortex-eppendorf-zedx-stereo/18_rgb.jpg", "disp": "assets/2402052255-vortex-eppendorf-zedx-stereo/18_disp.jpg", "mask": "assets/2402052255-vortex-eppendorf-zedx-stereo/18_mask.jpg", "seq": "smerkd/bench_vortex_eppendorf_stereo_apr/videos/observat", "frame_idx": 138, "eff_fps": 6.7, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 20.1, "disp_max": 178.7, "vis_valid_r": 95.3, "gold_r": 86.8, "lrc_pass_r": 90.9}, {"order": 24, "rgb": "assets/2402052255-vortex-eppendorf-zedx-stereo/24_rgb.jpg", "disp": "assets/2402052255-vortex-eppendorf-zedx-stereo/24_disp.jpg", "mask": "assets/2402052255-vortex-eppendorf-zedx-stereo/24_mask.jpg", "seq": "smerkd/bench_vortex_eppendorf_stereo_apr/videos/observat", "frame_idx": 411, "eff_fps": 6.7, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 21.2, "disp_max": 75.5, "vis_valid_r": 95.4, "gold_r": 89.8, "lrc_pass_r": 92.6}, {"order": 30, "rgb": "assets/2402052255-vortex-eppendorf-zedx-stereo/30_rgb.jpg", "disp": "assets/2402052255-vortex-eppendorf-zedx-stereo/30_disp.jpg", "mask": "assets/2402052255-vortex-eppendorf-zedx-stereo/30_mask.jpg", "seq": "smerkd/bench_vortex_eppendorf_stereo_apr/videos/observat", "frame_idx": 9, "eff_fps": 6.7, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 19.2, "disp_max": 176.9, "vis_valid_r": 94.2, "gold_r": 85.9, "lrc_pass_r": 89.4}]}, {"rank": 10, "id": "950489213-ms2-nir-stereo", "short": "ms2-nir-stereo", "domain": "多光谱·事件", "desc": "MS2 近红外 NIR 昼夜车载双目", "passed": 142225, "target_res": "1280×384", "work_res": "960×288", "sampling": "stride 1", "sequences": 20, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/_shared/mskweon/ms2/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/950489213-ms2-nir-stereo/", "qa_page": "950489213-ms2-nir-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/950489213-ms2-nir-stereo/01_rgb.jpg", "disp": "assets/950489213-ms2-nir-stereo/01_disp.jpg", "mask": "assets/950489213-ms2-nir-stereo/01_mask.jpg", "seq": "sync_data/_2021-08-13-16-08-46/nir/img_left", "frame_idx": 8, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.2, "disp_max": 8.6, "vis_valid_r": 99.5, "gold_r": 99.0, "lrc_pass_r": 99.3}, {"order": 7, "rgb": "assets/950489213-ms2-nir-stereo/07_rgb.jpg", "disp": "assets/950489213-ms2-nir-stereo/07_disp.jpg", "mask": "assets/950489213-ms2-nir-stereo/07_mask.jpg", "seq": "sync_data/_2021-08-06-10-59-33/nir/img_left", "frame_idx": 1015, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.0, "disp_max": 7.1, "vis_valid_r": 98.4, "gold_r": 96.6, "lrc_pass_r": 98.5}, {"order": 13, "rgb": "assets/950489213-ms2-nir-stereo/13_rgb.jpg", "disp": "assets/950489213-ms2-nir-stereo/13_disp.jpg", "mask": "assets/950489213-ms2-nir-stereo/13_mask.jpg", "seq": "sync_data/_2021-08-13-21-18-04/nir/img_left", "frame_idx": 9707, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.3, "disp_max": 6.3, "vis_valid_r": 99.5, "gold_r": 99.2, "lrc_pass_r": 99.4}, {"order": 18, "rgb": "assets/950489213-ms2-nir-stereo/18_rgb.jpg", "disp": "assets/950489213-ms2-nir-stereo/18_disp.jpg", "mask": "assets/950489213-ms2-nir-stereo/18_mask.jpg", "seq": "sync_data/_2021-08-06-16-19-00/nir/img_left", "frame_idx": 4807, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.0, "disp_max": 5.9, "vis_valid_r": 99.7, "gold_r": 99.2, "lrc_pass_r": 99.7}, {"order": 24, "rgb": "assets/950489213-ms2-nir-stereo/24_rgb.jpg", "disp": "assets/950489213-ms2-nir-stereo/24_disp.jpg", "mask": "assets/950489213-ms2-nir-stereo/24_mask.jpg", "seq": "sync_data/_2021-08-06-17-44-55/nir/img_left", "frame_idx": 7040, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.0, "disp_max": 7.2, "vis_valid_r": 99.0, "gold_r": 98.6, "lrc_pass_r": 99.0}, {"order": 30, "rgb": "assets/950489213-ms2-nir-stereo/30_rgb.jpg", "disp": "assets/950489213-ms2-nir-stereo/30_disp.jpg", "mask": "assets/950489213-ms2-nir-stereo/30_mask.jpg", "seq": "sync_data/_2021-08-13-21-36-10/nir/img_left", "frame_idx": 11711, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.0, "disp_max": 5.8, "vis_valid_r": 94.1, "gold_r": 92.6, "lrc_pass_r": 94.5}]}, {"rank": 11, "id": "2564745572-humancoin", "short": "humancoin", "domain": "第一视角 Ego", "desc": "HumanCoin 1080p 头戴日常交互双目", "passed": 128946, "target_res": "1920×1080", "work_res": "960×544", "sampling": "15 fps", "sequences": 930, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/2564745572-humancoin/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/2564745572-humancoin/", "qa_page": "2564745572-humancoin/index.html", "samples": [{"order": 1, "rgb": "assets/2564745572-humancoin/01_rgb.jpg", "disp": "assets/2564745572-humancoin/01_disp.jpg", "mask": "assets/2564745572-humancoin/01_mask.jpg", "seq": "HumanCOIN/l3_study_room_slide_puzzle_left_1920x1200_30fp", "frame_idx": 562, "eff_fps": 15.0, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 86.8, "disp_max": 193.9, "vis_valid_r": 91.6, "gold_r": 77.5, "lrc_pass_r": 89.0}, {"order": 7, "rgb": "assets/2564745572-humancoin/07_rgb.jpg", "disp": "assets/2564745572-humancoin/07_disp.jpg", "mask": "assets/2564745572-humancoin/07_mask.jpg", "seq": "HumanCOIN/l3_study_room_color_book_left_1920x1200_30fps_", "frame_idx": 86, "eff_fps": 15.0, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 59.5, "disp_max": 119.6, "vis_valid_r": 89.7, "gold_r": 81.4, "lrc_pass_r": 93.3}, {"order": 13, "rgb": "assets/2564745572-humancoin/13_rgb.jpg", "disp": "assets/2564745572-humancoin/13_disp.jpg", "mask": "assets/2564745572-humancoin/13_mask.jpg", "seq": "HumanCOIN/l3_study_room_color_book_left_1920x1200_30fps_", "frame_idx": 376, "eff_fps": 15.0, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 59.7, "disp_max": 118.8, "vis_valid_r": 89.8, "gold_r": 81.7, "lrc_pass_r": 93.6}, {"order": 18, "rgb": "assets/2564745572-humancoin/18_rgb.jpg", "disp": "assets/2564745572-humancoin/18_disp.jpg", "mask": "assets/2564745572-humancoin/18_mask.jpg", "seq": "HumanCOIN/l3_dining_room_match_food_left_1920x1184_30fps", "frame_idx": 572, "eff_fps": 15.0, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 74.5, "disp_max": 256.9, "vis_valid_r": 87.8, "gold_r": 68.2, "lrc_pass_r": 87.8}, {"order": 24, "rgb": "assets/2564745572-humancoin/24_rgb.jpg", "disp": "assets/2564745572-humancoin/24_disp.jpg", "mask": "assets/2564745572-humancoin/24_mask.jpg", "seq": "HumanCOIN/l3_study_room_sharpen_stationery_left_1920x120", "frame_idx": 452, "eff_fps": 15.0, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 62.5, "disp_max": 343.1, "vis_valid_r": 86.5, "gold_r": 73.1, "lrc_pass_r": 85.7}, {"order": 30, "rgb": "assets/2564745572-humancoin/30_rgb.jpg", "disp": "assets/2564745572-humancoin/30_disp.jpg", "mask": "assets/2564745572-humancoin/30_mask.jpg", "seq": "HumanCOIN/l3_study_room_sharpen_stationery_left_1920x120", "frame_idx": 1540, "eff_fps": 15.0, "stride": 2, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 59.1, "disp_max": 339.6, "vis_valid_r": 84.4, "gold_r": 63.0, "lrc_pass_r": 85.6}]}, {"rank": 12, "id": "75-rosario-v2", "short": "rosario-v2", "domain": "移动机器人·SLAM", "desc": "Rosario v2 农田越野移动机器人双目", "passed": 116628, "target_res": "1280×720", "work_res": "960×544", "sampling": "5 fps/7.5 fps", "sequences": 6, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/75-rosario-v2/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/75-rosario-v2/", "qa_page": "75-rosario-v2/index.html", "samples": [{"order": 1, "rgb": "assets/75-rosario-v2/01_rgb.jpg", "disp": "assets/75-rosario-v2/01_disp.jpg", "mask": "assets/75-rosario-v2/01_mask.jpg", "seq": "/realsense/infra2/image_rect_raw", "frame_idx": 165, "eff_fps": 5.0, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 19.2, "vis_valid_r": 99.7, "gold_r": 97.7, "lrc_pass_r": 99.2}, {"order": 7, "rgb": "assets/75-rosario-v2/07_rgb.jpg", "disp": "assets/75-rosario-v2/07_disp.jpg", "mask": "assets/75-rosario-v2/07_mask.jpg", "seq": "/realsense/infra2/image_rect_raw", "frame_idx": 12274, "eff_fps": 7.5, "stride": 2, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.3, "disp_max": 23.3, "vis_valid_r": 99.1, "gold_r": 97.1, "lrc_pass_r": 98.8}, {"order": 13, "rgb": "assets/75-rosario-v2/13_rgb.jpg", "disp": "assets/75-rosario-v2/13_disp.jpg", "mask": "assets/75-rosario-v2/13_mask.jpg", "seq": "/realsense/infra2/image_rect_raw", "frame_idx": 13574, "eff_fps": 7.5, "stride": 2, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 19.4, "vis_valid_r": 99.7, "gold_r": 98.2, "lrc_pass_r": 99.2}, {"order": 18, "rgb": "assets/75-rosario-v2/18_rgb.jpg", "disp": "assets/75-rosario-v2/18_disp.jpg", "mask": "assets/75-rosario-v2/18_mask.jpg", "seq": "/realsense/infra2/image_rect_raw", "frame_idx": 5554, "eff_fps": 7.5, "stride": 2, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 22.2, "vis_valid_r": 97.9, "gold_r": 94.9, "lrc_pass_r": 98.4}, {"order": 24, "rgb": "assets/75-rosario-v2/24_rgb.jpg", "disp": "assets/75-rosario-v2/24_disp.jpg", "mask": "assets/75-rosario-v2/24_mask.jpg", "seq": "/realsense/infra2/image_rect_raw", "frame_idx": 626, "eff_fps": 7.5, "stride": 2, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 22.2, "vis_valid_r": 98.4, "gold_r": 95.7, "lrc_pass_r": 98.5}, {"order": 30, "rgb": "assets/75-rosario-v2/30_rgb.jpg", "disp": "assets/75-rosario-v2/30_disp.jpg", "mask": "assets/75-rosario-v2/30_mask.jpg", "seq": "/realsense/infra2/image_rect_raw", "frame_idx": 534, "eff_fps": 7.5, "stride": 2, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 24.2, "vis_valid_r": 97.9, "gold_r": 95.0, "lrc_pass_r": 98.2}]}, {"rank": 13, "id": "3101885724-tartanrgbt", "short": "tartanrgbt", "domain": "移动机器人·SLAM", "desc": "TartanRGBT 野外机器人双目序列", "passed": 98588, "target_res": "1280×720", "work_res": "960×544", "sampling": "stride 1", "sequences": 46, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/3101885724-tartanrgbt/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/3101885724-tartanrgbt/", "qa_page": "3101885724-tartanrgbt/index.html", "samples": [{"order": 1, "rgb": "assets/3101885724-tartanrgbt/01_rgb.jpg", "disp": "assets/3101885724-tartanrgbt/01_disp.jpg", "mask": "assets/3101885724-tartanrgbt/01_mask.jpg", "seq": "zed_left_rect", "frame_idx": 3, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 100.0, "vis_valid_r": 99.8, "gold_r": 97.7, "lrc_pass_r": 98.0}, {"order": 7, "rgb": "assets/3101885724-tartanrgbt/07_rgb.jpg", "disp": "assets/3101885724-tartanrgbt/07_disp.jpg", "mask": "assets/3101885724-tartanrgbt/07_mask.jpg", "seq": "zed_left_rect", "frame_idx": 696, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 180.0, "vis_valid_r": 82.4, "gold_r": 75.1, "lrc_pass_r": 82.0}, {"order": 13, "rgb": "assets/3101885724-tartanrgbt/13_rgb.jpg", "disp": "assets/3101885724-tartanrgbt/13_disp.jpg", "mask": "assets/3101885724-tartanrgbt/13_mask.jpg", "seq": "zed_left_rect", "frame_idx": 1757, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 193.8, "vis_valid_r": 87.7, "gold_r": 80.5, "lrc_pass_r": 87.2}, {"order": 18, "rgb": "assets/3101885724-tartanrgbt/18_rgb.jpg", "disp": "assets/3101885724-tartanrgbt/18_disp.jpg", "mask": "assets/3101885724-tartanrgbt/18_mask.jpg", "seq": "zed_left_rect", "frame_idx": 576, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 31.0, "vis_valid_r": 86.4, "gold_r": 76.8, "lrc_pass_r": 93.1}, {"order": 24, "rgb": "assets/3101885724-tartanrgbt/24_rgb.jpg", "disp": "assets/3101885724-tartanrgbt/24_disp.jpg", "mask": "assets/3101885724-tartanrgbt/24_mask.jpg", "seq": "zed_left_rect", "frame_idx": 367, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 43.9, "vis_valid_r": 97.1, "gold_r": 92.3, "lrc_pass_r": 95.1}, {"order": 30, "rgb": "assets/3101885724-tartanrgbt/30_rgb.jpg", "disp": "assets/3101885724-tartanrgbt/30_disp.jpg", "mask": "assets/3101885724-tartanrgbt/30_mask.jpg", "seq": "zed_left_rect", "frame_idx": 1708, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 4.9, "disp_max": 37.4, "vis_valid_r": 96.9, "gold_r": 92.5, "lrc_pass_r": 95.7}]}, {"rank": 14, "id": "2974604194-ms2-rgb-stereo", "short": "ms2-rgb-stereo", "domain": "自动驾驶·街景", "desc": "MS2 昼夜多天气车载 RGB 双目", "passed": 89817, "target_res": "1280×384", "work_res": "960×288", "sampling": "stride 1", "sequences": 20, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/_shared/mskweon/ms2/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/2974604194-ms2-rgb-stereo/", "qa_page": "2974604194-ms2-rgb-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/2974604194-ms2-rgb-stereo/01_rgb.jpg", "disp": "assets/2974604194-ms2-rgb-stereo/01_disp.jpg", "mask": "assets/2974604194-ms2-rgb-stereo/01_mask.jpg", "seq": "sync_data/_2021-08-13-16-31-10/rgb/img_left", "frame_idx": 1522, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.7, "disp_max": 48.8, "vis_valid_r": 90.1, "gold_r": 84.3, "lrc_pass_r": 91.2}, {"order": 7, "rgb": "assets/2974604194-ms2-rgb-stereo/07_rgb.jpg", "disp": "assets/2974604194-ms2-rgb-stereo/07_disp.jpg", "mask": "assets/2974604194-ms2-rgb-stereo/07_mask.jpg", "seq": "sync_data/_2021-08-06-16-59-13/rgb/img_left", "frame_idx": 4291, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.0, "disp_max": 40.4, "vis_valid_r": 95.4, "gold_r": 90.4, "lrc_pass_r": 95.8}, {"order": 13, "rgb": "assets/2974604194-ms2-rgb-stereo/13_rgb.jpg", "disp": "assets/2974604194-ms2-rgb-stereo/13_disp.jpg", "mask": "assets/2974604194-ms2-rgb-stereo/13_mask.jpg", "seq": "sync_data/_2021-08-06-16-19-00/rgb/img_left", "frame_idx": 3522, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.0, "disp_max": 42.8, "vis_valid_r": 92.7, "gold_r": 87.3, "lrc_pass_r": 94.5}, {"order": 18, "rgb": "assets/2974604194-ms2-rgb-stereo/18_rgb.jpg", "disp": "assets/2974604194-ms2-rgb-stereo/18_disp.jpg", "mask": "assets/2974604194-ms2-rgb-stereo/18_mask.jpg", "seq": "sync_data/_2021-08-06-17-44-55/rgb/img_left", "frame_idx": 7622, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.0, "disp_max": 45.2, "vis_valid_r": 94.7, "gold_r": 90.6, "lrc_pass_r": 93.8}, {"order": 24, "rgb": "assets/2974604194-ms2-rgb-stereo/24_rgb.jpg", "disp": "assets/2974604194-ms2-rgb-stereo/24_disp.jpg", "mask": "assets/2974604194-ms2-rgb-stereo/24_mask.jpg", "seq": "sync_data/_2021-08-06-17-21-04/rgb/img_left", "frame_idx": 9196, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.0, "disp_max": 44.4, "vis_valid_r": 93.6, "gold_r": 90.3, "lrc_pass_r": 93.6}, {"order": 30, "rgb": "assets/2974604194-ms2-rgb-stereo/30_rgb.jpg", "disp": "assets/2974604194-ms2-rgb-stereo/30_disp.jpg", "mask": "assets/2974604194-ms2-rgb-stereo/30_mask.jpg", "seq": "sync_data/_2021-08-13-16-50-57/rgb/img_left", "frame_idx": 8392, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.1, "disp_max": 38.6, "vis_valid_r": 96.1, "gold_r": 89.3, "lrc_pass_r": 95.6}]}, {"rank": 15, "id": "24-tartandrive2", "short": "tartandrive2", "domain": "移动机器人·SLAM", "desc": "TartanDrive 2.0 越野全地形车双目", "passed": 71878, "target_res": "1280×720", "work_res": "960×544", "sampling": "stride 1", "sequences": 52, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/24-tartandrive2/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/24-tartandrive2/", "qa_page": "24-tartandrive2/index.html", "samples": [{"order": 1, "rgb": "assets/24-tartandrive2/01_rgb.jpg", "disp": "assets/24-tartandrive2/01_disp.jpg", "mask": "assets/24-tartandrive2/01_mask.jpg", "seq": ".", "frame_idx": 113, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 130.1, "vis_valid_r": 95.0, "gold_r": 85.3, "lrc_pass_r": 94.6}, {"order": 7, "rgb": "assets/24-tartandrive2/07_rgb.jpg", "disp": "assets/24-tartandrive2/07_disp.jpg", "mask": "assets/24-tartandrive2/07_mask.jpg", "seq": ".", "frame_idx": 3003, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 130.1, "vis_valid_r": 87.2, "gold_r": 73.3, "lrc_pass_r": 94.3}, {"order": 13, "rgb": "assets/24-tartandrive2/13_rgb.jpg", "disp": "assets/24-tartandrive2/13_disp.jpg", "mask": "assets/24-tartandrive2/13_mask.jpg", "seq": ".", "frame_idx": 1055, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 130.2, "vis_valid_r": 95.0, "gold_r": 83.9, "lrc_pass_r": 96.7}, {"order": 18, "rgb": "assets/24-tartandrive2/18_rgb.jpg", "disp": "assets/24-tartandrive2/18_disp.jpg", "mask": "assets/24-tartandrive2/18_mask.jpg", "seq": ".", "frame_idx": 944, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 129.9, "vis_valid_r": 97.1, "gold_r": 88.7, "lrc_pass_r": 97.0}, {"order": 24, "rgb": "assets/24-tartandrive2/24_rgb.jpg", "disp": "assets/24-tartandrive2/24_disp.jpg", "mask": "assets/24-tartandrive2/24_mask.jpg", "seq": ".", "frame_idx": 1084, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 4.6, "disp_max": 129.8, "vis_valid_r": 90.6, "gold_r": 72.9, "lrc_pass_r": 96.6}, {"order": 30, "rgb": "assets/24-tartandrive2/30_rgb.jpg", "disp": "assets/24-tartandrive2/30_disp.jpg", "mask": "assets/24-tartandrive2/30_mask.jpg", "seq": ".", "frame_idx": 194, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 130.0, "vis_valid_r": 92.4, "gold_r": 79.9, "lrc_pass_r": 97.0}]}, {"rank": 16, "id": "64-argoverse2-sensor", "short": "argoverse2-sensor", "domain": "自动驾驶·街景", "desc": "Argoverse 2 城市自动驾驶高清双目", "passed": 68834, "target_res": "1920×1080", "work_res": "960×544", "sampling": "stride 1", "sequences": 391, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/64-argoverse2-sensor/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/64-argoverse2-sensor/", "qa_page": "64-argoverse2-sensor/index.html", "samples": [{"order": 1, "rgb": "assets/64-argoverse2-sensor/01_rgb.jpg", "disp": "assets/64-argoverse2-sensor/01_disp.jpg", "mask": "assets/64-argoverse2-sensor/01_mask.jpg", "seq": "3a789fb0-5cd2-3710-b8ea-f32fce38e3ca/sensors/cameras/ste", "frame_idx": 1, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 3.0, "disp_max": 178.7, "vis_valid_r": 95.4, "gold_r": 89.4, "lrc_pass_r": 93.1}, {"order": 7, "rgb": "assets/64-argoverse2-sensor/07_rgb.jpg", "disp": "assets/64-argoverse2-sensor/07_disp.jpg", "mask": "assets/64-argoverse2-sensor/07_mask.jpg", "seq": "38f30522-2d43-3ff3-a94b-84887ab1671d/sensors/cameras/ste", "frame_idx": 62, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.5, "disp_max": 173.4, "vis_valid_r": 89.4, "gold_r": 83.9, "lrc_pass_r": 89.0}, {"order": 13, "rgb": "assets/64-argoverse2-sensor/13_rgb.jpg", "disp": "assets/64-argoverse2-sensor/13_disp.jpg", "mask": "assets/64-argoverse2-sensor/13_mask.jpg", "seq": "49a9df80-ab0a-31fb-9341-a79f7b0258dd/sensors/cameras/ste", "frame_idx": 128, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 179.4, "vis_valid_r": 95.4, "gold_r": 90.6, "lrc_pass_r": 92.3}, {"order": 18, "rgb": "assets/64-argoverse2-sensor/18_rgb.jpg", "disp": "assets/64-argoverse2-sensor/18_disp.jpg", "mask": "assets/64-argoverse2-sensor/18_mask.jpg", "seq": "c69e348a-8e10-31dc-b71b-dd8e5cfd7211/sensors/cameras/ste", "frame_idx": 294, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 1.3, "disp_max": 180.5, "vis_valid_r": 84.5, "gold_r": 78.2, "lrc_pass_r": 84.0}, {"order": 24, "rgb": "assets/64-argoverse2-sensor/24_rgb.jpg", "disp": "assets/64-argoverse2-sensor/24_disp.jpg", "mask": "assets/64-argoverse2-sensor/24_mask.jpg", "seq": "5e9fc665-2353-34da-a2e7-2094ab17e790/sensors/cameras/ste", "frame_idx": 19, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.2, "disp_max": 293.0, "vis_valid_r": 93.5, "gold_r": 85.1, "lrc_pass_r": 91.2}, {"order": 30, "rgb": "assets/64-argoverse2-sensor/30_rgb.jpg", "disp": "assets/64-argoverse2-sensor/30_disp.jpg", "mask": "assets/64-argoverse2-sensor/30_mask.jpg", "seq": "fac8a63c-6b75-39d0-9f57-4344fde0f794/sensors/cameras/ste", "frame_idx": 155, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.2, "disp_max": 195.7, "vis_valid_r": 87.6, "gold_r": 78.0, "lrc_pass_r": 85.7}]}, {"rank": 17, "id": "1670261611-ph2d-humanoid-stereo", "short": "ph2d-humanoid-stereo", "domain": "机械臂·具身", "desc": "PH2D 人形机器人双目感知操作", "passed": 67407, "target_res": "640×480", "work_res": "640×480", "sampling": "stride 1", "sequences": 592, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/1670261611-ph2d-humanoid-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/1670261611-ph2d-humanoid-stereo/", "qa_page": "1670261611-ph2d-humanoid-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/1670261611-ph2d-humanoid-stereo/01_rgb.jpg", "disp": "assets/1670261611-ph2d-humanoid-stereo/01_disp.jpg", "mask": "assets/1670261611-ph2d-humanoid-stereo/01_mask.jpg", "seq": "", "frame_idx": 338, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 12.4, "disp_max": 76.3, "vis_valid_r": 90.6, "gold_r": 82.5, "lrc_pass_r": 87.1}, {"order": 7, "rgb": "assets/1670261611-ph2d-humanoid-stereo/07_rgb.jpg", "disp": "assets/1670261611-ph2d-humanoid-stereo/07_disp.jpg", "mask": "assets/1670261611-ph2d-humanoid-stereo/07_mask.jpg", "seq": "", "frame_idx": 179, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 29.4, "disp_max": 79.4, "vis_valid_r": 90.0, "gold_r": 70.3, "lrc_pass_r": 86.0}, {"order": 13, "rgb": "assets/1670261611-ph2d-humanoid-stereo/13_rgb.jpg", "disp": "assets/1670261611-ph2d-humanoid-stereo/13_disp.jpg", "mask": "assets/1670261611-ph2d-humanoid-stereo/13_mask.jpg", "seq": "", "frame_idx": 419, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 27.6, "disp_max": 67.2, "vis_valid_r": 91.5, "gold_r": 71.1, "lrc_pass_r": 87.2}, {"order": 18, "rgb": "assets/1670261611-ph2d-humanoid-stereo/18_rgb.jpg", "disp": "assets/1670261611-ph2d-humanoid-stereo/18_disp.jpg", "mask": "assets/1670261611-ph2d-humanoid-stereo/18_mask.jpg", "seq": "", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 21.0, "disp_max": 72.8, "vis_valid_r": 92.0, "gold_r": 82.8, "lrc_pass_r": 87.1}, {"order": 24, "rgb": "assets/1670261611-ph2d-humanoid-stereo/24_rgb.jpg", "disp": "assets/1670261611-ph2d-humanoid-stereo/24_disp.jpg", "mask": "assets/1670261611-ph2d-humanoid-stereo/24_mask.jpg", "seq": "", "frame_idx": 344, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 11.2, "disp_max": 66.9, "vis_valid_r": 90.1, "gold_r": 82.5, "lrc_pass_r": 87.9}, {"order": 30, "rgb": "assets/1670261611-ph2d-humanoid-stereo/30_rgb.jpg", "disp": "assets/1670261611-ph2d-humanoid-stereo/30_disp.jpg", "mask": "assets/1670261611-ph2d-humanoid-stereo/30_mask.jpg", "seq": "", "frame_idx": 12, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 12.9, "disp_max": 73.5, "vis_valid_r": 89.3, "gold_r": 76.6, "lrc_pass_r": 85.2}]}, {"rank": 18, "id": "3694667318-ace-data-0", "short": "ace-data-0", "domain": "第一视角 Ego", "desc": "ACE 室内手持/头戴扫描双目", "passed": 64113, "target_res": "960×720", "work_res": "960×720", "sampling": "6.7 fps", "sequences": 467, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/3694667318-ace-data-0/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/3694667318-ace-data-0/", "qa_page": "3694667318-ace-data-0/index.html", "samples": [{"order": 1, "rgb": "assets/3694667318-ace-data-0/01_rgb.jpg", "disp": "assets/3694667318-ace-data-0/01_disp.jpg", "mask": "assets/3694667318-ace-data-0/01_mask.jpg", "seq": "Room-scale/take-000330/timeline/videos/homie_front_left.", "frame_idx": 534, "eff_fps": 6.7, "stride": 3, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 16.5, "disp_max": 144.2, "vis_valid_r": 82.8, "gold_r": 71.0, "lrc_pass_r": 81.6}, {"order": 7, "rgb": "assets/3694667318-ace-data-0/07_rgb.jpg", "disp": "assets/3694667318-ace-data-0/07_disp.jpg", "mask": "assets/3694667318-ace-data-0/07_mask.jpg", "seq": "Room-scale/take-000238/timeline/videos/homie_front_left.", "frame_idx": 1965, "eff_fps": 6.7, "stride": 3, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 10.1, "disp_max": 196.1, "vis_valid_r": 87.4, "gold_r": 59.3, "lrc_pass_r": 78.9}, {"order": 13, "rgb": "assets/3694667318-ace-data-0/13_rgb.jpg", "disp": "assets/3694667318-ace-data-0/13_disp.jpg", "mask": "assets/3694667318-ace-data-0/13_mask.jpg", "seq": "Room-scale/take-000443/timeline/videos/homie_front_left.", "frame_idx": 3567, "eff_fps": 6.7, "stride": 3, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 16.3, "disp_max": 151.0, "vis_valid_r": 82.7, "gold_r": 72.6, "lrc_pass_r": 80.5}, {"order": 18, "rgb": "assets/3694667318-ace-data-0/18_rgb.jpg", "disp": "assets/3694667318-ace-data-0/18_disp.jpg", "mask": "assets/3694667318-ace-data-0/18_mask.jpg", "seq": "Room-scale/take-000189/timeline/videos/homie_front_left.", "frame_idx": 354, "eff_fps": 6.7, "stride": 3, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 24.8, "disp_max": 100.0, "vis_valid_r": 94.5, "gold_r": 83.5, "lrc_pass_r": 91.1}, {"order": 24, "rgb": "assets/3694667318-ace-data-0/24_rgb.jpg", "disp": "assets/3694667318-ace-data-0/24_disp.jpg", "mask": "assets/3694667318-ace-data-0/24_mask.jpg", "seq": "Room-scale/take-000033/timeline/videos/homie_front_left.", "frame_idx": 141, "eff_fps": 6.7, "stride": 3, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 14.4, "disp_max": 48.5, "vis_valid_r": 92.2, "gold_r": 80.1, "lrc_pass_r": 90.9}, {"order": 30, "rgb": "assets/3694667318-ace-data-0/30_rgb.jpg", "disp": "assets/3694667318-ace-data-0/30_disp.jpg", "mask": "assets/3694667318-ace-data-0/30_mask.jpg", "seq": "Room-scale/take-000152/timeline/videos/homie_front_left.", "frame_idx": 4368, "eff_fps": 6.7, "stride": 3, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 20.1, "disp_max": 248.4, "vis_valid_r": 84.8, "gold_r": 67.8, "lrc_pass_r": 80.1}]}, {"rank": 19, "id": "1685895375-multicam-4d-stereo", "short": "multicam-4d-stereo", "domain": "动态 4D", "desc": "MultiCam-4D 多机位室内动态人体/物体", "passed": 60050, "target_res": "1920×1080", "work_res": "960×544", "sampling": "stride 1", "sequences": 150, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/1685895375-multicam-4d-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/1685895375-multicam-4d-stereo/", "qa_page": "1685895375-multicam-4d-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/1685895375-multicam-4d-stereo/01_rgb.jpg", "disp": "assets/1685895375-multicam-4d-stereo/01_disp.jpg", "mask": "assets/1685895375-multicam-4d-stereo/01_mask.jpg", "seq": "0801_0307/Cat/left::left-right", "frame_idx": 43, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 9.3, "disp_max": 37.0, "vis_valid_r": 97.4, "gold_r": 92.7, "lrc_pass_r": 97.8}, {"order": 7, "rgb": "assets/1685895375-multicam-4d-stereo/07_rgb.jpg", "disp": "assets/1685895375-multicam-4d-stereo/07_disp.jpg", "mask": "assets/1685895375-multicam-4d-stereo/07_mask.jpg", "seq": "0801_0315/Sheep/left::left-right", "frame_idx": 134, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 10.9, "disp_max": 47.7, "vis_valid_r": 97.9, "gold_r": 95.5, "lrc_pass_r": 97.7}, {"order": 13, "rgb": "assets/1685895375-multicam-4d-stereo/13_rgb.jpg", "disp": "assets/1685895375-multicam-4d-stereo/13_disp.jpg", "mask": "assets/1685895375-multicam-4d-stereo/13_mask.jpg", "seq": "0801_1343/Sheep/left::left-right", "frame_idx": 493, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 8.8, "disp_max": 65.3, "vis_valid_r": 92.9, "gold_r": 88.2, "lrc_pass_r": 95.5}, {"order": 18, "rgb": "assets/1685895375-multicam-4d-stereo/18_rgb.jpg", "disp": "assets/1685895375-multicam-4d-stereo/18_disp.jpg", "mask": "assets/1685895375-multicam-4d-stereo/18_mask.jpg", "seq": "0801_1050/Pig/left::left-right", "frame_idx": 184, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 5.3, "disp_max": 63.8, "vis_valid_r": 95.8, "gold_r": 90.9, "lrc_pass_r": 95.3}, {"order": 24, "rgb": "assets/1685895375-multicam-4d-stereo/24_rgb.jpg", "disp": "assets/1685895375-multicam-4d-stereo/24_disp.jpg", "mask": "assets/1685895375-multicam-4d-stereo/24_mask.jpg", "seq": "0801_0304/Cat/left::left-right", "frame_idx": 6, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 9.1, "disp_max": 37.5, "vis_valid_r": 97.0, "gold_r": 91.2, "lrc_pass_r": 97.4}, {"order": 30, "rgb": "assets/1685895375-multicam-4d-stereo/30_rgb.jpg", "disp": "assets/1685895375-multicam-4d-stereo/30_disp.jpg", "mask": "assets/1685895375-multicam-4d-stereo/30_mask.jpg", "seq": "0801_0318/Sheep/left::left-right", "frame_idx": 217, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 11.0, "disp_max": 34.9, "vis_valid_r": 98.1, "gold_r": 95.8, "lrc_pass_r": 97.9}]}, {"rank": 20, "id": "71-newer-college", "short": "newer-college", "domain": "移动机器人·SLAM", "desc": "Newer College 校园手持 SLAM 双目", "passed": 43753, "target_res": "720×320", "work_res": "720×320", "sampling": "stride 1", "sequences": 43753, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/71-newer-college/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/71-newer-college/", "qa_page": "71-newer-college/index.html", "samples": [{"order": 1, "rgb": "assets/71-newer-college/01_rgb.jpg", "disp": "assets/71-newer-college/01_disp.jpg", "mask": "assets/71-newer-college/01_mask.jpg", "seq": "infra1_1583837054_450094829.png", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 10.3, "vis_valid_r": 92.3, "gold_r": 84.7, "lrc_pass_r": 93.9}, {"order": 7, "rgb": "assets/71-newer-college/07_rgb.jpg", "disp": "assets/71-newer-college/07_disp.jpg", "mask": "assets/71-newer-college/07_mask.jpg", "seq": "infra1_1583837457_807125645.png", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.2, "disp_max": 5.2, "vis_valid_r": 100.0, "gold_r": 99.7, "lrc_pass_r": 99.7}, {"order": 13, "rgb": "assets/71-newer-college/13_rgb.jpg", "disp": "assets/71-newer-college/13_disp.jpg", "mask": "assets/71-newer-college/13_mask.jpg", "seq": "infra1_1583837855_094743195.png", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 13.7, "vis_valid_r": 98.3, "gold_r": 97.6, "lrc_pass_r": 98.3}, {"order": 18, "rgb": "assets/71-newer-college/18_rgb.jpg", "disp": "assets/71-newer-college/18_disp.jpg", "mask": "assets/71-newer-college/18_mask.jpg", "seq": "infra1_1583836592_086497176.png", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 111.5, "vis_valid_r": 97.4, "gold_r": 95.0, "lrc_pass_r": 96.3}, {"order": 24, "rgb": "assets/71-newer-college/24_rgb.jpg", "disp": "assets/71-newer-college/24_disp.jpg", "mask": "assets/71-newer-college/24_mask.jpg", "seq": "infra1_1583836738_358616209.png", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 5.1, "vis_valid_r": 95.6, "gold_r": 95.3, "lrc_pass_r": 95.4}, {"order": 30, "rgb": "assets/71-newer-college/30_rgb.jpg", "disp": "assets/71-newer-college/30_disp.jpg", "mask": "assets/71-newer-college/30_mask.jpg", "seq": "infra1_1583837045_345498795.png", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 5.1, "vis_valid_r": 98.7, "gold_r": 97.1, "lrc_pass_r": 98.3}]}, {"rank": 21, "id": "1257610150-citrusfarm", "short": "citrusfarm", "domain": "移动机器人·SLAM", "desc": "CitrusFarm 果园农业机器人双目", "passed": 38190, "target_res": "1280×720", "work_res": "960×544", "sampling": "5 fps", "sequences": 223, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/1257610150-citrusfarm/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/1257610150-citrusfarm/", "qa_page": "1257610150-citrusfarm/index.html", "samples": [{"order": 1, "rgb": "assets/1257610150-citrusfarm/01_rgb.jpg", "disp": "assets/1257610150-citrusfarm/01_disp.jpg", "mask": "assets/1257610150-citrusfarm/01_mask.jpg", "seq": "/zed2i/zed_node/right/image_rect_color", "frame_idx": 248, "eff_fps": 5.0, "stride": 2, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 165.8, "vis_valid_r": 86.0, "gold_r": 72.5, "lrc_pass_r": 88.4}, {"order": 7, "rgb": "assets/1257610150-citrusfarm/07_rgb.jpg", "disp": "assets/1257610150-citrusfarm/07_disp.jpg", "mask": "assets/1257610150-citrusfarm/07_mask.jpg", "seq": "/zed2i/zed_node/right/image_rect_color", "frame_idx": 4, "eff_fps": 5.0, "stride": 2, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 153.6, "vis_valid_r": 82.5, "gold_r": 71.3, "lrc_pass_r": 85.3}, {"order": 13, "rgb": "assets/1257610150-citrusfarm/13_rgb.jpg", "disp": "assets/1257610150-citrusfarm/13_disp.jpg", "mask": "assets/1257610150-citrusfarm/13_mask.jpg", "seq": "/zed2i/zed_node/right/image_rect_color", "frame_idx": 104, "eff_fps": 5.0, "stride": 2, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 152.2, "vis_valid_r": 88.6, "gold_r": 79.4, "lrc_pass_r": 88.3}, {"order": 18, "rgb": "assets/1257610150-citrusfarm/18_rgb.jpg", "disp": "assets/1257610150-citrusfarm/18_disp.jpg", "mask": "assets/1257610150-citrusfarm/18_mask.jpg", "seq": "/zed2i/zed_node/right/image_rect_color", "frame_idx": 58, "eff_fps": 5.0, "stride": 2, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 155.5, "vis_valid_r": 95.2, "gold_r": 89.0, "lrc_pass_r": 93.4}, {"order": 24, "rgb": "assets/1257610150-citrusfarm/24_rgb.jpg", "disp": "assets/1257610150-citrusfarm/24_disp.jpg", "mask": "assets/1257610150-citrusfarm/24_mask.jpg", "seq": "/zed2i/zed_node/right/image_rect_color", "frame_idx": 214, "eff_fps": 5.0, "stride": 2, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 169.5, "vis_valid_r": 84.1, "gold_r": 76.3, "lrc_pass_r": 81.4}, {"order": 30, "rgb": "assets/1257610150-citrusfarm/30_rgb.jpg", "disp": "assets/1257610150-citrusfarm/30_disp.jpg", "mask": "assets/1257610150-citrusfarm/30_mask.jpg", "seq": "/zed2i/zed_node/right/image_rect_color", "frame_idx": 30, "eff_fps": 5.0, "stride": 2, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 161.7, "vis_valid_r": 95.2, "gold_r": 88.8, "lrc_pass_r": 92.4}]}, {"rank": 22, "id": "7-drivingstereo", "short": "drivingstereo", "domain": "自动驾驶·街景", "desc": "DrivingStereo 多天气城市驾驶双目", "passed": 32440, "target_res": "720×320", "work_res": "720×320", "sampling": "stride 1", "sequences": 32440, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/7-drivingstereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/7-drivingstereo/", "qa_page": "7-drivingstereo/index.html", "samples": [{"order": 1, "rgb": "assets/7-drivingstereo/01_rgb.jpg", "disp": "assets/7-drivingstereo/01_disp.jpg", "mask": "assets/7-drivingstereo/01_mask.jpg", "seq": "2018-10-24-11-01-00_2018-10-24-11-12-26-018.jpg", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.8, "disp_max": 59.9, "vis_valid_r": 90.8, "gold_r": 79.1, "lrc_pass_r": 87.7}, {"order": 7, "rgb": "assets/7-drivingstereo/07_rgb.jpg", "disp": "assets/7-drivingstereo/07_disp.jpg", "mask": "assets/7-drivingstereo/07_mask.jpg", "seq": "2018-07-18-11-25-02_2018-07-18-12-06-48-450.jpg", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 51.8, "vis_valid_r": 93.3, "gold_r": 86.8, "lrc_pass_r": 92.9}, {"order": 13, "rgb": "assets/7-drivingstereo/13_rgb.jpg", "disp": "assets/7-drivingstereo/13_disp.jpg", "mask": "assets/7-drivingstereo/13_mask.jpg", "seq": "2018-10-23-13-59-11_2018-10-23-14-35-42-212.jpg", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 100.0, "vis_valid_r": 87.8, "gold_r": 71.5, "lrc_pass_r": 85.0}, {"order": 18, "rgb": "assets/7-drivingstereo/18_rgb.jpg", "disp": "assets/7-drivingstereo/18_disp.jpg", "mask": "assets/7-drivingstereo/18_mask.jpg", "seq": "2018-10-18-15-04-21_2018-10-18-15-54-37-587.jpg", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 53.7, "vis_valid_r": 92.1, "gold_r": 86.1, "lrc_pass_r": 91.5}, {"order": 24, "rgb": "assets/7-drivingstereo/24_rgb.jpg", "disp": "assets/7-drivingstereo/24_disp.jpg", "mask": "assets/7-drivingstereo/24_mask.jpg", "seq": "2018-10-31-06-55-01_2018-10-31-07-19-17-486.jpg", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 53.6, "vis_valid_r": 84.7, "gold_r": 77.2, "lrc_pass_r": 83.5}, {"order": 30, "rgb": "assets/7-drivingstereo/30_rgb.jpg", "disp": "assets/7-drivingstereo/30_disp.jpg", "mask": "assets/7-drivingstereo/30_mask.jpg", "seq": "2018-10-15-11-43-36_2018-10-15-12-35-14-564.jpg", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 58.5, "vis_valid_r": 89.7, "gold_r": 84.4, "lrc_pass_r": 88.6}]}, {"rank": 23, "id": "529211615-h31-bodyshop-head-stereo", "short": "h31-bodyshop-head-stereo", "domain": "机械臂·具身", "desc": "H31 工业车间人机头部双目", "passed": 31358, "target_res": "1280×720", "work_res": "960×544", "sampling": "6.2 fps", "sequences": 454, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/529211615-h31-bodyshop-head-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/529211615-h31-bodyshop-head-stereo/", "qa_page": "529211615-h31-bodyshop-head-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/529211615-h31-bodyshop-head-stereo/01_rgb.jpg", "disp": "assets/529211615-h31-bodyshop-head-stereo/01_disp.jpg", "mask": "assets/529211615-h31-bodyshop-head-stereo/01_mask.jpg", "seq": "tt1225/20260302_VR_H31_bodyshop_place_part2_linhld23_ste", "frame_idx": 16, "eff_fps": 6.2, "stride": 4, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 14.0, "disp_max": 77.7, "vis_valid_r": 87.5, "gold_r": 81.7, "lrc_pass_r": 88.4}, {"order": 7, "rgb": "assets/529211615-h31-bodyshop-head-stereo/07_rgb.jpg", "disp": "assets/529211615-h31-bodyshop-head-stereo/07_disp.jpg", "mask": "assets/529211615-h31-bodyshop-head-stereo/07_mask.jpg", "seq": "tt1225/20260310_VR_H31_bodyshop_place_part2_stereo_speed", "frame_idx": 88, "eff_fps": 6.2, "stride": 4, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 15.2, "disp_max": 67.0, "vis_valid_r": 88.3, "gold_r": 80.3, "lrc_pass_r": 88.8}, {"order": 13, "rgb": "assets/529211615-h31-bodyshop-head-stereo/13_rgb.jpg", "disp": "assets/529211615-h31-bodyshop-head-stereo/13_disp.jpg", "mask": "assets/529211615-h31-bodyshop-head-stereo/13_mask.jpg", "seq": "tt1225/20260302_VR_H31_bodyshop_place_part2_linhld23_ste", "frame_idx": 168, "eff_fps": 6.2, "stride": 4, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 14.6, "disp_max": 66.5, "vis_valid_r": 88.0, "gold_r": 79.6, "lrc_pass_r": 89.3}, {"order": 18, "rgb": "assets/529211615-h31-bodyshop-head-stereo/18_rgb.jpg", "disp": "assets/529211615-h31-bodyshop-head-stereo/18_disp.jpg", "mask": "assets/529211615-h31-bodyshop-head-stereo/18_mask.jpg", "seq": "tt1225/20260310_VR_H31_bodyshop_place_part2_stereo_speed", "frame_idx": 240, "eff_fps": 6.2, "stride": 4, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 14.5, "disp_max": 77.1, "vis_valid_r": 90.8, "gold_r": 80.2, "lrc_pass_r": 91.2}, {"order": 24, "rgb": "assets/529211615-h31-bodyshop-head-stereo/24_rgb.jpg", "disp": "assets/529211615-h31-bodyshop-head-stereo/24_disp.jpg", "mask": "assets/529211615-h31-bodyshop-head-stereo/24_mask.jpg", "seq": "tt1225/20260227_VR_H31_bodyshop_place_part2_trym_stereo_", "frame_idx": 408, "eff_fps": 6.2, "stride": 4, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 15.1, "disp_max": 64.8, "vis_valid_r": 88.9, "gold_r": 80.2, "lrc_pass_r": 89.6}, {"order": 30, "rgb": "assets/529211615-h31-bodyshop-head-stereo/30_rgb.jpg", "disp": "assets/529211615-h31-bodyshop-head-stereo/30_disp.jpg", "mask": "assets/529211615-h31-bodyshop-head-stereo/30_mask.jpg", "seq": "tt1225/20260302_VR_H31_bodyshop_place_part2_linhld23_ste", "frame_idx": 356, "eff_fps": 6.2, "stride": 4, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 14.7, "disp_max": 63.7, "vis_valid_r": 88.6, "gold_r": 75.5, "lrc_pass_r": 89.4}]}, {"rank": 24, "id": "1368781098-hilti-slam-2021", "short": "hilti-slam-2021", "domain": "移动机器人·SLAM", "desc": "Hilti SLAM 2021 建筑工地/室内双目", "passed": 25157, "target_res": "960×720", "work_res": "960×720", "sampling": "5 fps", "sequences": 12, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/1368781098-hilti-slam-2021/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/1368781098-hilti-slam-2021/", "qa_page": "1368781098-hilti-slam-2021/index.html", "samples": [{"order": 1, "rgb": "assets/1368781098-hilti-slam-2021/01_rgb.jpg", "disp": "assets/1368781098-hilti-slam-2021/01_disp.jpg", "mask": "assets/1368781098-hilti-slam-2021/01_mask.jpg", "seq": "/alphasense/cam1/image_raw", "frame_idx": 348, "eff_fps": 5.0, "stride": 2, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 1.5, "disp_max": 40.1, "vis_valid_r": 91.2, "gold_r": 84.7, "lrc_pass_r": 92.0}, {"order": 7, "rgb": "assets/1368781098-hilti-slam-2021/07_rgb.jpg", "disp": "assets/1368781098-hilti-slam-2021/07_disp.jpg", "mask": "assets/1368781098-hilti-slam-2021/07_mask.jpg", "seq": "/alphasense/cam1/image_raw", "frame_idx": 3158, "eff_fps": 5.0, "stride": 2, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 0.0, "disp_max": 27.7, "vis_valid_r": 98.5, "gold_r": 97.5, "lrc_pass_r": 97.7}, {"order": 13, "rgb": "assets/1368781098-hilti-slam-2021/13_rgb.jpg", "disp": "assets/1368781098-hilti-slam-2021/13_disp.jpg", "mask": "assets/1368781098-hilti-slam-2021/13_mask.jpg", "seq": "/alphasense/cam1/image_raw", "frame_idx": 602, "eff_fps": 5.0, "stride": 2, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 2.6, "disp_max": 44.1, "vis_valid_r": 93.7, "gold_r": 90.7, "lrc_pass_r": 94.2}, {"order": 18, "rgb": "assets/1368781098-hilti-slam-2021/18_rgb.jpg", "disp": "assets/1368781098-hilti-slam-2021/18_disp.jpg", "mask": "assets/1368781098-hilti-slam-2021/18_mask.jpg", "seq": "/alphasense/cam1/image_raw", "frame_idx": 2700, "eff_fps": 5.0, "stride": 2, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 0.0, "disp_max": 24.6, "vis_valid_r": 97.2, "gold_r": 95.5, "lrc_pass_r": 96.7}, {"order": 24, "rgb": "assets/1368781098-hilti-slam-2021/24_rgb.jpg", "disp": "assets/1368781098-hilti-slam-2021/24_disp.jpg", "mask": "assets/1368781098-hilti-slam-2021/24_mask.jpg", "seq": "/alphasense/cam1/image_raw", "frame_idx": 166, "eff_fps": 5.0, "stride": 2, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 3.3, "disp_max": 34.5, "vis_valid_r": 99.1, "gold_r": 95.1, "lrc_pass_r": 95.7}, {"order": 30, "rgb": "assets/1368781098-hilti-slam-2021/30_rgb.jpg", "disp": "assets/1368781098-hilti-slam-2021/30_disp.jpg", "mask": "assets/1368781098-hilti-slam-2021/30_mask.jpg", "seq": "/alphasense/cam1/image_raw", "frame_idx": 1860, "eff_fps": 5.0, "stride": 2, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 0.0, "disp_max": 25.0, "vis_valid_r": 97.1, "gold_r": 94.9, "lrc_pass_r": 97.1}]}, {"rank": 25, "id": "1405328816-glasgow-extreme-lighting", "short": "glasgow-extreme-lighting", "domain": "多光谱·事件", "desc": "Glasgow 极端光照变化室内外双目", "passed": 17097, "target_res": "1280×720", "work_res": "960×544", "sampling": "stride 1", "sequences": 8, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/1405328816-glasgow-extreme-lighting/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/1405328816-glasgow-extreme-lighting/", "qa_page": "1405328816-glasgow-extreme-lighting/index.html", "samples": [{"order": 1, "rgb": "assets/1405328816-glasgow-extreme-lighting/01_rgb.jpg", "disp": "assets/1405328816-glasgow-extreme-lighting/01_disp.jpg", "mask": "assets/1405328816-glasgow-extreme-lighting/01_mask.jpg", "seq": "joe3012/glasgow-extreme-lighting-slam-dataset/sequences/", "frame_idx": 295, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 12.3, "disp_max": 171.4, "vis_valid_r": 97.1, "gold_r": 84.4, "lrc_pass_r": 93.9}, {"order": 7, "rgb": "assets/1405328816-glasgow-extreme-lighting/07_rgb.jpg", "disp": "assets/1405328816-glasgow-extreme-lighting/07_disp.jpg", "mask": "assets/1405328816-glasgow-extreme-lighting/07_mask.jpg", "seq": "joe3012/glasgow-extreme-lighting-slam-dataset/sequences/", "frame_idx": 1519, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 12.7, "disp_max": 171.7, "vis_valid_r": 98.1, "gold_r": 91.8, "lrc_pass_r": 93.9}, {"order": 13, "rgb": "assets/1405328816-glasgow-extreme-lighting/13_rgb.jpg", "disp": "assets/1405328816-glasgow-extreme-lighting/13_disp.jpg", "mask": "assets/1405328816-glasgow-extreme-lighting/13_mask.jpg", "seq": "joe3012/glasgow-extreme-lighting-slam-dataset/sequences/", "frame_idx": 1822, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 17.5, "disp_max": 175.7, "vis_valid_r": 94.5, "gold_r": 87.4, "lrc_pass_r": 90.3}, {"order": 18, "rgb": "assets/1405328816-glasgow-extreme-lighting/18_rgb.jpg", "disp": "assets/1405328816-glasgow-extreme-lighting/18_disp.jpg", "mask": "assets/1405328816-glasgow-extreme-lighting/18_mask.jpg", "seq": "joe3012/glasgow-extreme-lighting-slam-dataset/sequences/", "frame_idx": 777, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 18.8, "disp_max": 174.0, "vis_valid_r": 95.9, "gold_r": 87.7, "lrc_pass_r": 92.6}, {"order": 24, "rgb": "assets/1405328816-glasgow-extreme-lighting/24_rgb.jpg", "disp": "assets/1405328816-glasgow-extreme-lighting/24_disp.jpg", "mask": "assets/1405328816-glasgow-extreme-lighting/24_mask.jpg", "seq": "joe3012/glasgow-extreme-lighting-slam-dataset/sequences/", "frame_idx": 544, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 22.0, "disp_max": 171.4, "vis_valid_r": 95.6, "gold_r": 86.3, "lrc_pass_r": 88.1}, {"order": 30, "rgb": "assets/1405328816-glasgow-extreme-lighting/30_rgb.jpg", "disp": "assets/1405328816-glasgow-extreme-lighting/30_disp.jpg", "mask": "assets/1405328816-glasgow-extreme-lighting/30_mask.jpg", "seq": "joe3012/glasgow-extreme-lighting-slam-dataset/sequences/", "frame_idx": 2024, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 12.8, "disp_max": 219.5, "vis_valid_r": 97.2, "gold_r": 81.9, "lrc_pass_r": 84.9}]}, {"rank": 26, "id": "4289285557-gvins", "short": "gvins", "domain": "移动机器人·SLAM", "desc": "GVINS 城市户外手持视觉惯性双目", "passed": 16602, "target_res": "640×480", "work_res": "640×480", "sampling": "6.7 fps", "sequences": 3, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/4289285557-gvins/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/4289285557-gvins/", "qa_page": "4289285557-gvins/index.html", "samples": [{"order": 1, "rgb": "assets/4289285557-gvins/01_rgb.jpg", "disp": "assets/4289285557-gvins/01_disp.jpg", "mask": "assets/4289285557-gvins/01_mask.jpg", "seq": "/cam0/image_raw", "frame_idx": 822, "eff_fps": 6.7, "stride": 3, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.0, "disp_max": 11.6, "vis_valid_r": 96.8, "gold_r": 94.7, "lrc_pass_r": 96.3}, {"order": 7, "rgb": "assets/4289285557-gvins/07_rgb.jpg", "disp": "assets/4289285557-gvins/07_disp.jpg", "mask": "assets/4289285557-gvins/07_mask.jpg", "seq": "/cam0/image_raw", "frame_idx": 9621, "eff_fps": 6.7, "stride": 3, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 1.2, "disp_max": 37.7, "vis_valid_r": 93.2, "gold_r": 89.0, "lrc_pass_r": 93.2}, {"order": 13, "rgb": "assets/4289285557-gvins/13_rgb.jpg", "disp": "assets/4289285557-gvins/13_disp.jpg", "mask": "assets/4289285557-gvins/13_mask.jpg", "seq": "/cam0/image_raw", "frame_idx": 150, "eff_fps": 6.7, "stride": 3, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.4, "disp_max": 16.2, "vis_valid_r": 99.7, "gold_r": 98.6, "lrc_pass_r": 98.9}, {"order": 18, "rgb": "assets/4289285557-gvins/18_rgb.jpg", "disp": "assets/4289285557-gvins/18_disp.jpg", "mask": "assets/4289285557-gvins/18_mask.jpg", "seq": "/cam0/image_raw", "frame_idx": 7587, "eff_fps": 6.7, "stride": 3, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.0, "disp_max": 17.4, "vis_valid_r": 97.8, "gold_r": 94.0, "lrc_pass_r": 96.7}, {"order": 24, "rgb": "assets/4289285557-gvins/24_rgb.jpg", "disp": "assets/4289285557-gvins/24_disp.jpg", "mask": "assets/4289285557-gvins/24_mask.jpg", "seq": "/cam0/image_raw", "frame_idx": 19263, "eff_fps": 6.7, "stride": 3, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.0, "disp_max": 16.0, "vis_valid_r": 98.1, "gold_r": 95.5, "lrc_pass_r": 97.2}, {"order": 30, "rgb": "assets/4289285557-gvins/30_rgb.jpg", "disp": "assets/4289285557-gvins/30_disp.jpg", "mask": "assets/4289285557-gvins/30_mask.jpg", "seq": "/cam0/image_raw", "frame_idx": 28716, "eff_fps": 6.7, "stride": 3, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.3, "disp_max": 20.9, "vis_valid_r": 99.8, "gold_r": 97.5, "lrc_pass_r": 98.3}]}, {"rank": 27, "id": "1320485552-conglab-pnp-vortex-stereo", "short": "conglab-pnp-vortex-stereo", "domain": "机械臂·具身", "desc": "CongLab PnP Vortex 1080p 抓取操作", "passed": 16454, "target_res": "1920×1080", "work_res": "960×544", "sampling": "6 fps", "sequences": 782, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/1320485552-conglab-pnp-vortex-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/1320485552-conglab-pnp-vortex-stereo/", "qa_page": "1320485552-conglab-pnp-vortex-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/1320485552-conglab-pnp-vortex-stereo/01_rgb.jpg", "disp": "assets/1320485552-conglab-pnp-vortex-stereo/01_disp.jpg", "mask": "assets/1320485552-conglab-pnp-vortex-stereo/01_mask.jpg", "seq": "cong-lab/pnp_vortex_stereo/videos/observation.images.low", "frame_idx": 10, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 22.1, "disp_max": 226.7, "vis_valid_r": 93.8, "gold_r": 86.0, "lrc_pass_r": 88.8}, {"order": 7, "rgb": "assets/1320485552-conglab-pnp-vortex-stereo/07_rgb.jpg", "disp": "assets/1320485552-conglab-pnp-vortex-stereo/07_disp.jpg", "mask": "assets/1320485552-conglab-pnp-vortex-stereo/07_mask.jpg", "seq": "cong-lab/pnp_vortex_stereo/videos/observation.images.low", "frame_idx": 5, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 22.7, "disp_max": 282.3, "vis_valid_r": 93.8, "gold_r": 80.9, "lrc_pass_r": 87.1}, {"order": 13, "rgb": "assets/1320485552-conglab-pnp-vortex-stereo/13_rgb.jpg", "disp": "assets/1320485552-conglab-pnp-vortex-stereo/13_disp.jpg", "mask": "assets/1320485552-conglab-pnp-vortex-stereo/13_mask.jpg", "seq": "cong-lab/pnp_vortex_stereo/videos/observation.images.low", "frame_idx": 50, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 21.5, "disp_max": 226.3, "vis_valid_r": 85.6, "gold_r": 77.6, "lrc_pass_r": 80.9}, {"order": 18, "rgb": "assets/1320485552-conglab-pnp-vortex-stereo/18_rgb.jpg", "disp": "assets/1320485552-conglab-pnp-vortex-stereo/18_disp.jpg", "mask": "assets/1320485552-conglab-pnp-vortex-stereo/18_mask.jpg", "seq": "cong-lab/pnp_vortex_stereo/videos/observation.images.low", "frame_idx": 25, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 16.4, "disp_max": 225.7, "vis_valid_r": 92.3, "gold_r": 83.1, "lrc_pass_r": 87.9}, {"order": 24, "rgb": "assets/1320485552-conglab-pnp-vortex-stereo/24_rgb.jpg", "disp": "assets/1320485552-conglab-pnp-vortex-stereo/24_disp.jpg", "mask": "assets/1320485552-conglab-pnp-vortex-stereo/24_mask.jpg", "seq": "cong-lab/pnp_vortex_stereo/videos/observation.images.low", "frame_idx": 40, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 17.7, "disp_max": 226.4, "vis_valid_r": 88.7, "gold_r": 77.4, "lrc_pass_r": 85.7}, {"order": 30, "rgb": "assets/1320485552-conglab-pnp-vortex-stereo/30_rgb.jpg", "disp": "assets/1320485552-conglab-pnp-vortex-stereo/30_disp.jpg", "mask": "assets/1320485552-conglab-pnp-vortex-stereo/30_mask.jpg", "seq": "cong-lab/pnp_vortex_stereo/videos/observation.images.low", "frame_idx": 0, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 17.5, "disp_max": 226.8, "vis_valid_r": 88.8, "gold_r": 77.6, "lrc_pass_r": 85.4}]}, {"rank": 28, "id": "2250915454-hilti-oxford-2022", "short": "hilti-oxford-2022", "domain": "移动机器人·SLAM", "desc": "Hilti-Oxford 2022 古建筑/工地 SLAM", "passed": 12783, "target_res": "640×480", "work_res": "640×480", "sampling": "5 fps", "sequences": 17, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/2250915454-hilti-oxford-2022/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/2250915454-hilti-oxford-2022/", "qa_page": "2250915454-hilti-oxford-2022/index.html", "samples": [{"order": 1, "rgb": "assets/2250915454-hilti-oxford-2022/01_rgb.jpg", "disp": "assets/2250915454-hilti-oxford-2022/01_disp.jpg", "mask": "assets/2250915454-hilti-oxford-2022/01_mask.jpg", "seq": "/cam1", "frame_idx": 870, "eff_fps": 5.0, "stride": 2, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 1.1, "disp_max": 115.2, "vis_valid_r": 89.8, "gold_r": 79.4, "lrc_pass_r": 88.6}, {"order": 7, "rgb": "assets/2250915454-hilti-oxford-2022/07_rgb.jpg", "disp": "assets/2250915454-hilti-oxford-2022/07_disp.jpg", "mask": "assets/2250915454-hilti-oxford-2022/07_mask.jpg", "seq": "/cam1", "frame_idx": 598, "eff_fps": 5.0, "stride": 2, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.2, "disp_max": 122.6, "vis_valid_r": 98.3, "gold_r": 91.3, "lrc_pass_r": 95.5}, {"order": 13, "rgb": "assets/2250915454-hilti-oxford-2022/13_rgb.jpg", "disp": "assets/2250915454-hilti-oxford-2022/13_disp.jpg", "mask": "assets/2250915454-hilti-oxford-2022/13_mask.jpg", "seq": "/cam1", "frame_idx": 1232, "eff_fps": 5.0, "stride": 2, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 7.8, "disp_max": 29.0, "vis_valid_r": 88.8, "gold_r": 81.7, "lrc_pass_r": 85.6}, {"order": 18, "rgb": "assets/2250915454-hilti-oxford-2022/18_rgb.jpg", "disp": "assets/2250915454-hilti-oxford-2022/18_disp.jpg", "mask": "assets/2250915454-hilti-oxford-2022/18_mask.jpg", "seq": "/cam1", "frame_idx": 2762, "eff_fps": 5.0, "stride": 2, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 15.4, "disp_max": 82.6, "vis_valid_r": 96.1, "gold_r": 90.2, "lrc_pass_r": 92.8}, {"order": 24, "rgb": "assets/2250915454-hilti-oxford-2022/24_rgb.jpg", "disp": "assets/2250915454-hilti-oxford-2022/24_disp.jpg", "mask": "assets/2250915454-hilti-oxford-2022/24_mask.jpg", "seq": "/cam1", "frame_idx": 4414, "eff_fps": 5.0, "stride": 2, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 1.2, "disp_max": 133.9, "vis_valid_r": 95.2, "gold_r": 83.8, "lrc_pass_r": 93.0}, {"order": 30, "rgb": "assets/2250915454-hilti-oxford-2022/30_rgb.jpg", "disp": "assets/2250915454-hilti-oxford-2022/30_disp.jpg", "mask": "assets/2250915454-hilti-oxford-2022/30_mask.jpg", "seq": "/cam1", "frame_idx": 1552, "eff_fps": 5.0, "stride": 2, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.3, "disp_max": 16.4, "vis_valid_r": 96.9, "gold_r": 94.1, "lrc_pass_r": 97.3}]}, {"rank": 29, "id": "0-kitti360", "short": "kitti360", "domain": "自动驾驶·街景", "desc": "KITTI-360 欧洲街景车载双目", "passed": 10068, "target_res": "1280×384", "work_res": "960×288", "sampling": "stride 1", "sequences": 9, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/0-kitti360/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/0-kitti360/", "qa_page": "0-kitti360/index.html", "samples": [{"order": 1, "rgb": "assets/0-kitti360/01_rgb.jpg", "disp": "assets/0-kitti360/01_disp.jpg", "mask": "assets/0-kitti360/01_mask.jpg", "seq": "2013_05_28_drive_0006_sync/image_00/data_rect", "frame_idx": 1897, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 1.1, "disp_max": 123.5, "vis_valid_r": 87.6, "gold_r": 75.8, "lrc_pass_r": 85.5}, {"order": 7, "rgb": "assets/0-kitti360/07_rgb.jpg", "disp": "assets/0-kitti360/07_disp.jpg", "mask": "assets/0-kitti360/07_mask.jpg", "seq": "2013_05_28_drive_0007_sync/image_00/data_rect", "frame_idx": 816, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.5, "disp_max": 68.1, "vis_valid_r": 95.2, "gold_r": 85.3, "lrc_pass_r": 93.7}, {"order": 13, "rgb": "assets/0-kitti360/13_rgb.jpg", "disp": "assets/0-kitti360/13_disp.jpg", "mask": "assets/0-kitti360/13_mask.jpg", "seq": "2013_05_28_drive_0004_sync/image_00/data_rect", "frame_idx": 3937, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.0, "disp_max": 76.2, "vis_valid_r": 84.7, "gold_r": 77.0, "lrc_pass_r": 86.3}, {"order": 18, "rgb": "assets/0-kitti360/18_rgb.jpg", "disp": "assets/0-kitti360/18_disp.jpg", "mask": "assets/0-kitti360/18_mask.jpg", "seq": "2013_05_28_drive_0002_sync/image_00/data_rect", "frame_idx": 7619, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 3.5, "disp_max": 76.0, "vis_valid_r": 88.1, "gold_r": 77.4, "lrc_pass_r": 90.1}, {"order": 24, "rgb": "assets/0-kitti360/24_rgb.jpg", "disp": "assets/0-kitti360/24_disp.jpg", "mask": "assets/0-kitti360/24_mask.jpg", "seq": "2013_05_28_drive_0000_sync/image_00/data_rect", "frame_idx": 10866, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 1.4, "disp_max": 84.9, "vis_valid_r": 90.1, "gold_r": 76.3, "lrc_pass_r": 89.2}, {"order": 30, "rgb": "assets/0-kitti360/30_rgb.jpg", "disp": "assets/0-kitti360/30_disp.jpg", "mask": "assets/0-kitti360/30_mask.jpg", "seq": "2013_05_28_drive_0009_sync/image_00/data_rect", "frame_idx": 11512, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 0.0, "disp_max": 67.4, "vis_valid_r": 89.5, "gold_r": 80.0, "lrc_pass_r": 90.3}]}, {"rank": 30, "id": "3437300006-karlsruhe-stereo", "short": "karlsruhe-stereo", "domain": "自动驾驶·街景", "desc": "Karlsruhe 城市街景双目", "passed": 9454, "target_res": "1280×384", "work_res": "960×288", "sampling": "stride 1", "sequences": 20, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/3437300006-karlsruhe-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/3437300006-karlsruhe-stereo/", "qa_page": "3437300006-karlsruhe-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/3437300006-karlsruhe-stereo/01_rgb.jpg", "disp": "assets/3437300006-karlsruhe-stereo/01_disp.jpg", "mask": "assets/3437300006-karlsruhe-stereo/01_mask.jpg", "seq": "2010_03_09_drive_0019", "frame_idx": 327, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 8.6, "disp_max": 98.5, "vis_valid_r": 92.6, "gold_r": 86.9, "lrc_pass_r": 92.3}, {"order": 7, "rgb": "assets/3437300006-karlsruhe-stereo/07_rgb.jpg", "disp": "assets/3437300006-karlsruhe-stereo/07_disp.jpg", "mask": "assets/3437300006-karlsruhe-stereo/07_mask.jpg", "seq": "2009_09_08_drive_0019", "frame_idx": 156, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 5.7, "disp_max": 86.1, "vis_valid_r": 97.2, "gold_r": 91.2, "lrc_pass_r": 94.4}, {"order": 13, "rgb": "assets/3437300006-karlsruhe-stereo/13_rgb.jpg", "disp": "assets/3437300006-karlsruhe-stereo/13_disp.jpg", "mask": "assets/3437300006-karlsruhe-stereo/13_mask.jpg", "seq": "2009_09_08_drive_0012", "frame_idx": 161, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 7.3, "disp_max": 83.2, "vis_valid_r": 95.6, "gold_r": 91.1, "lrc_pass_r": 94.5}, {"order": 18, "rgb": "assets/3437300006-karlsruhe-stereo/18_rgb.jpg", "disp": "assets/3437300006-karlsruhe-stereo/18_disp.jpg", "mask": "assets/3437300006-karlsruhe-stereo/18_mask.jpg", "seq": "2009_09_08_drive_0021", "frame_idx": 102, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 5.0, "disp_max": 110.9, "vis_valid_r": 91.3, "gold_r": 83.7, "lrc_pass_r": 91.9}, {"order": 24, "rgb": "assets/3437300006-karlsruhe-stereo/24_rgb.jpg", "disp": "assets/3437300006-karlsruhe-stereo/24_disp.jpg", "mask": "assets/3437300006-karlsruhe-stereo/24_mask.jpg", "seq": "2009_09_08_drive_0015", "frame_idx": 642, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 4.1, "disp_max": 121.4, "vis_valid_r": 94.1, "gold_r": 84.4, "lrc_pass_r": 90.6}, {"order": 30, "rgb": "assets/3437300006-karlsruhe-stereo/30_rgb.jpg", "disp": "assets/3437300006-karlsruhe-stereo/30_disp.jpg", "mask": "assets/3437300006-karlsruhe-stereo/30_mask.jpg", "seq": "2010_03_17_drive_0046", "frame_idx": 340, "eff_fps": null, "stride": 1, "work_hw": [288, 960], "target_hw": [384, 1280], "disp_min": 7.9, "disp_max": 88.1, "vis_valid_r": 89.0, "gold_r": 82.2, "lrc_pass_r": 88.8}]}, {"rank": 31, "id": "2023041809-hilti-slam-2023", "short": "hilti-slam-2023", "domain": "移动机器人·SLAM", "desc": "Hilti SLAM 2023 复杂室内外双目", "passed": 8514, "target_res": "640×480", "work_res": "640×480", "sampling": "5.7 fps", "sequences": 13, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/2023041809-hilti-slam-2023/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/2023041809-hilti-slam-2023/", "qa_page": "2023041809-hilti-slam-2023/index.html", "samples": [{"order": 1, "rgb": "assets/2023041809-hilti-slam-2023/01_rgb.jpg", "disp": "assets/2023041809-hilti-slam-2023/01_disp.jpg", "mask": "assets/2023041809-hilti-slam-2023/01_mask.jpg", "seq": "/alphasense/cam1/image_raw", "frame_idx": 2149, "eff_fps": 5.7, "stride": 7, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 8.2, "disp_max": 120.8, "vis_valid_r": 95.9, "gold_r": 86.2, "lrc_pass_r": 89.5}, {"order": 7, "rgb": "assets/2023041809-hilti-slam-2023/07_rgb.jpg", "disp": "assets/2023041809-hilti-slam-2023/07_disp.jpg", "mask": "assets/2023041809-hilti-slam-2023/07_mask.jpg", "seq": "/alphasense/cam1/image_raw", "frame_idx": 3934, "eff_fps": 5.7, "stride": 7, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 12.4, "disp_max": 31.5, "vis_valid_r": 98.1, "gold_r": 92.7, "lrc_pass_r": 96.4}, {"order": 13, "rgb": "assets/2023041809-hilti-slam-2023/13_rgb.jpg", "disp": "assets/2023041809-hilti-slam-2023/13_disp.jpg", "mask": "assets/2023041809-hilti-slam-2023/13_mask.jpg", "seq": "/alphasense/cam1/image_raw", "frame_idx": 6825, "eff_fps": 5.7, "stride": 7, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 0.0, "disp_max": 118.4, "vis_valid_r": 84.5, "gold_r": 74.2, "lrc_pass_r": 80.8}, {"order": 18, "rgb": "assets/2023041809-hilti-slam-2023/18_rgb.jpg", "disp": "assets/2023041809-hilti-slam-2023/18_disp.jpg", "mask": "assets/2023041809-hilti-slam-2023/18_mask.jpg", "seq": "/alphasense/cam1/image_raw", "frame_idx": 2289, "eff_fps": 5.7, "stride": 7, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 1.7, "disp_max": 120.2, "vis_valid_r": 86.4, "gold_r": 80.2, "lrc_pass_r": 83.2}, {"order": 24, "rgb": "assets/2023041809-hilti-slam-2023/24_rgb.jpg", "disp": "assets/2023041809-hilti-slam-2023/24_disp.jpg", "mask": "assets/2023041809-hilti-slam-2023/24_mask.jpg", "seq": "/alphasense/cam1/image_raw", "frame_idx": 9926, "eff_fps": 5.7, "stride": 7, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 3.2, "disp_max": 42.8, "vis_valid_r": 99.2, "gold_r": 95.4, "lrc_pass_r": 97.5}, {"order": 30, "rgb": "assets/2023041809-hilti-slam-2023/30_rgb.jpg", "disp": "assets/2023041809-hilti-slam-2023/30_disp.jpg", "mask": "assets/2023041809-hilti-slam-2023/30_mask.jpg", "seq": "/alphasense/cam1/image_raw", "frame_idx": 3871, "eff_fps": 5.7, "stride": 7, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 9.6, "disp_max": 63.3, "vis_valid_r": 99.5, "gold_r": 90.6, "lrc_pass_r": 91.0}]}, {"rank": 32, "id": "81-euroc", "short": "euroc", "domain": "移动机器人·SLAM", "desc": "EuRoC MAV 室内无人机双目", "passed": 6832, "target_res": "640×480", "work_res": "640×480", "sampling": "6.7 fps", "sequences": 11, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/81-euroc/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/81-euroc/", "qa_page": "81-euroc/index.html", "samples": [{"order": 1, "rgb": "assets/81-euroc/01_rgb.jpg", "disp": "assets/81-euroc/01_disp.jpg", "mask": "assets/81-euroc/01_mask.jpg", "seq": "mav0/cam0-cam1", "frame_idx": 492, "eff_fps": 6.7, "stride": 3, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 15.0, "disp_max": 27.2, "vis_valid_r": 99.6, "gold_r": 96.6, "lrc_pass_r": 96.9}, {"order": 7, "rgb": "assets/81-euroc/07_rgb.jpg", "disp": "assets/81-euroc/07_disp.jpg", "mask": "assets/81-euroc/07_mask.jpg", "seq": "mav0/cam0-cam1", "frame_idx": 2238, "eff_fps": 6.7, "stride": 3, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 2.6, "disp_max": 202.7, "vis_valid_r": 89.6, "gold_r": 77.6, "lrc_pass_r": 82.5}, {"order": 13, "rgb": "assets/81-euroc/13_rgb.jpg", "disp": "assets/81-euroc/13_disp.jpg", "mask": "assets/81-euroc/13_mask.jpg", "seq": "mav0/cam0-cam1", "frame_idx": 1443, "eff_fps": 6.7, "stride": 3, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 10.1, "disp_max": 31.4, "vis_valid_r": 96.2, "gold_r": 93.6, "lrc_pass_r": 95.1}, {"order": 18, "rgb": "assets/81-euroc/18_rgb.jpg", "disp": "assets/81-euroc/18_disp.jpg", "mask": "assets/81-euroc/18_mask.jpg", "seq": "mav0/cam0-cam1", "frame_idx": 213, "eff_fps": 6.7, "stride": 3, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 11.2, "disp_max": 25.3, "vis_valid_r": 95.8, "gold_r": 91.4, "lrc_pass_r": 96.5}, {"order": 24, "rgb": "assets/81-euroc/24_rgb.jpg", "disp": "assets/81-euroc/24_disp.jpg", "mask": "assets/81-euroc/24_mask.jpg", "seq": "mav0/cam0-cam1", "frame_idx": 2232, "eff_fps": 6.7, "stride": 3, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 3.6, "disp_max": 17.9, "vis_valid_r": 97.9, "gold_r": 94.3, "lrc_pass_r": 96.4}, {"order": 30, "rgb": "assets/81-euroc/30_rgb.jpg", "disp": "assets/81-euroc/30_disp.jpg", "mask": "assets/81-euroc/30_mask.jpg", "seq": "mav0/cam0-cam1", "frame_idx": 2679, "eff_fps": 6.7, "stride": 3, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 8.0, "disp_max": 83.8, "vis_valid_r": 99.2, "gold_r": 92.8, "lrc_pass_r": 93.3}]}, {"rank": 33, "id": "8-dsec", "short": "dsec", "domain": "多光谱·事件", "desc": "DSEC 车载事件相机对齐双目", "passed": 6299, "target_res": "960×720", "work_res": "960×720", "sampling": "stride 1", "sequences": 36, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/8-dsec/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/8-dsec/", "qa_page": "8-dsec/index.html", "samples": [{"order": 1, "rgb": "assets/8-dsec/01_rgb.jpg", "disp": "assets/8-dsec/01_disp.jpg", "mask": "assets/8-dsec/01_mask.jpg", "seq": "zurich_city_02_c/images/left/rectified", "frame_idx": 1896, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 0.8, "disp_max": 105.7, "vis_valid_r": 86.0, "gold_r": 78.3, "lrc_pass_r": 86.9}, {"order": 7, "rgb": "assets/8-dsec/07_rgb.jpg", "disp": "assets/8-dsec/07_disp.jpg", "mask": "assets/8-dsec/07_mask.jpg", "seq": "zurich_city_06_a/images/left/rectified", "frame_idx": 1362, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 0.0, "disp_max": 104.6, "vis_valid_r": 84.2, "gold_r": 75.8, "lrc_pass_r": 83.4}, {"order": 13, "rgb": "assets/8-dsec/13_rgb.jpg", "disp": "assets/8-dsec/13_disp.jpg", "mask": "assets/8-dsec/13_mask.jpg", "seq": "interlaken_00_d/images/left/rectified", "frame_idx": 615, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 0.0, "disp_max": 109.8, "vis_valid_r": 92.7, "gold_r": 86.9, "lrc_pass_r": 90.9}, {"order": 18, "rgb": "assets/8-dsec/18_rgb.jpg", "disp": "assets/8-dsec/18_disp.jpg", "mask": "assets/8-dsec/18_mask.jpg", "seq": "zurich_city_08_a/images/left/rectified", "frame_idx": 528, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 1.3, "disp_max": 108.2, "vis_valid_r": 88.5, "gold_r": 78.1, "lrc_pass_r": 86.6}, {"order": 24, "rgb": "assets/8-dsec/24_rgb.jpg", "disp": "assets/8-dsec/24_disp.jpg", "mask": "assets/8-dsec/24_mask.jpg", "seq": "interlaken_00_g/images/left/rectified", "frame_idx": 1192, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 20.8, "disp_max": 111.5, "vis_valid_r": 97.0, "gold_r": 91.8, "lrc_pass_r": 93.9}, {"order": 30, "rgb": "assets/8-dsec/30_rgb.jpg", "disp": "assets/8-dsec/30_disp.jpg", "mask": "assets/8-dsec/30_mask.jpg", "seq": "zurich_city_02_e/images/left/rectified", "frame_idx": 1256, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 1.3, "disp_max": 107.8, "vis_valid_r": 89.6, "gold_r": 78.6, "lrc_pass_r": 88.5}]}, {"rank": 34, "id": "2690802995-tartandrive1", "short": "tartandrive1", "domain": "移动机器人·SLAM", "desc": "TartanDrive 1.0 越野车双目", "passed": 4666, "target_res": "1280×720", "work_res": "960×544", "sampling": "6.8 fps/7 fps", "sequences": 169, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/2690802995-tartandrive1/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/2690802995-tartandrive1/", "qa_page": "2690802995-tartandrive1/index.html", "samples": [{"order": 1, "rgb": "assets/2690802995-tartandrive1/01_rgb.jpg", "disp": "assets/2690802995-tartandrive1/01_disp.jpg", "mask": "assets/2690802995-tartandrive1/01_mask.jpg", "seq": "/multisense/right/image_rect", "frame_idx": 9, "eff_fps": 7.0, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 2.9, "disp_max": 606.1, "vis_valid_r": 89.8, "gold_r": 76.9, "lrc_pass_r": 94.0}, {"order": 7, "rgb": "assets/2690802995-tartandrive1/07_rgb.jpg", "disp": "assets/2690802995-tartandrive1/07_disp.jpg", "mask": "assets/2690802995-tartandrive1/07_mask.jpg", "seq": "/multisense/right/image_rect", "frame_idx": 474, "eff_fps": 7.0, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 128.5, "vis_valid_r": 85.0, "gold_r": 68.0, "lrc_pass_r": 95.1}, {"order": 13, "rgb": "assets/2690802995-tartandrive1/13_rgb.jpg", "disp": "assets/2690802995-tartandrive1/13_disp.jpg", "mask": "assets/2690802995-tartandrive1/13_mask.jpg", "seq": "/multisense/right/image_rect", "frame_idx": 318, "eff_fps": 6.8, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 128.2, "vis_valid_r": 92.0, "gold_r": 80.2, "lrc_pass_r": 95.5}, {"order": 18, "rgb": "assets/2690802995-tartandrive1/18_rgb.jpg", "disp": "assets/2690802995-tartandrive1/18_disp.jpg", "mask": "assets/2690802995-tartandrive1/18_mask.jpg", "seq": "/multisense/right/image_rect", "frame_idx": 201, "eff_fps": 6.8, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 607.4, "vis_valid_r": 90.9, "gold_r": 76.5, "lrc_pass_r": 94.1}, {"order": 24, "rgb": "assets/2690802995-tartandrive1/24_rgb.jpg", "disp": "assets/2690802995-tartandrive1/24_disp.jpg", "mask": "assets/2690802995-tartandrive1/24_mask.jpg", "seq": "/multisense/right/image_rect", "frame_idx": 1236, "eff_fps": 6.8, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 128.6, "vis_valid_r": 83.8, "gold_r": 66.7, "lrc_pass_r": 93.7}, {"order": 30, "rgb": "assets/2690802995-tartandrive1/30_rgb.jpg", "disp": "assets/2690802995-tartandrive1/30_disp.jpg", "mask": "assets/2690802995-tartandrive1/30_mask.jpg", "seq": "/multisense/right/image_rect", "frame_idx": 441, "eff_fps": 6.8, "stride": 3, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 615.2, "vis_valid_r": 88.1, "gold_r": 72.7, "lrc_pass_r": 94.8}]}, {"rank": 35, "id": "3892020915-4seasons-stereo", "short": "4seasons-stereo", "domain": "自动驾驶·街景", "desc": "4Seasons 跨季节车载双目", "passed": 3820, "target_res": "720×320", "work_res": "720×320", "sampling": "6.1 fps", "sequences": 24, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/3892020915-4seasons-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/3892020915-4seasons-stereo/", "qa_page": "3892020915-4seasons-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/3892020915-4seasons-stereo/01_rgb.jpg", "disp": "assets/3892020915-4seasons-stereo/01_disp.jpg", "mask": "assets/3892020915-4seasons-stereo/01_mask.jpg", "seq": "recording_2021-02-25_13-39-06/undistorted_images/cam0", "frame_idx": 2555, "eff_fps": 6.1, "stride": 5, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.6, "disp_max": 263.1, "vis_valid_r": 83.6, "gold_r": 72.4, "lrc_pass_r": 80.8}, {"order": 7, "rgb": "assets/3892020915-4seasons-stereo/07_rgb.jpg", "disp": "assets/3892020915-4seasons-stereo/07_disp.jpg", "mask": "assets/3892020915-4seasons-stereo/07_mask.jpg", "seq": "recording_2020-12-22_12-04-35/undistorted_images/cam0", "frame_idx": 315, "eff_fps": 6.1, "stride": 5, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 1.8, "disp_max": 251.6, "vis_valid_r": 83.8, "gold_r": 73.6, "lrc_pass_r": 80.5}, {"order": 13, "rgb": "assets/3892020915-4seasons-stereo/13_rgb.jpg", "disp": "assets/3892020915-4seasons-stereo/13_disp.jpg", "mask": "assets/3892020915-4seasons-stereo/13_mask.jpg", "seq": "recording_2020-10-07_14-53-52/undistorted_images/cam0", "frame_idx": 2520, "eff_fps": 6.1, "stride": 5, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 228.8, "vis_valid_r": 82.6, "gold_r": 75.9, "lrc_pass_r": 80.0}, {"order": 18, "rgb": "assets/3892020915-4seasons-stereo/18_rgb.jpg", "disp": "assets/3892020915-4seasons-stereo/18_disp.jpg", "mask": "assets/3892020915-4seasons-stereo/18_mask.jpg", "seq": "recording_2020-06-12_10-10-57/undistorted_images/cam0", "frame_idx": 13240, "eff_fps": 6.1, "stride": 5, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.3, "disp_max": 229.3, "vis_valid_r": 83.7, "gold_r": 76.7, "lrc_pass_r": 80.9}, {"order": 24, "rgb": "assets/3892020915-4seasons-stereo/24_rgb.jpg", "disp": "assets/3892020915-4seasons-stereo/24_disp.jpg", "mask": "assets/3892020915-4seasons-stereo/24_mask.jpg", "seq": "recording_2020-04-07_11-33-45/undistorted_images/cam0", "frame_idx": 3385, "eff_fps": 6.1, "stride": 5, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 285.2, "vis_valid_r": 83.1, "gold_r": 56.6, "lrc_pass_r": 80.4}, {"order": 30, "rgb": "assets/3892020915-4seasons-stereo/30_rgb.jpg", "disp": "assets/3892020915-4seasons-stereo/30_disp.jpg", "mask": "assets/3892020915-4seasons-stereo/30_mask.jpg", "seq": "recording_2020-04-07_10-20-32/undistorted_images/cam0", "frame_idx": 1870, "eff_fps": 6.1, "stride": 5, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.2, "disp_max": 268.9, "vis_valid_r": 82.8, "gold_r": 75.9, "lrc_pass_r": 78.9}]}, {"rank": 36, "id": "31-southkensington", "short": "southkensington", "domain": "移动机器人·SLAM", "desc": "SouthKensington 城区步行双目", "passed": 3077, "target_res": "1280×720", "work_res": "960×544", "sampling": "stride 1", "sequences": 227, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/31-southkensington/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/31-southkensington/", "qa_page": "31-southkensington/index.html", "samples": [{"order": 1, "rgb": "assets/31-southkensington/01_rgb.jpg", "disp": "assets/31-southkensington/01_disp.jpg", "mask": "assets/31-southkensington/01_mask.jpg", "seq": "MatchLab/SouthKensington/outdoor/video066/images/left", "frame_idx": 15, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 2.1, "disp_max": 68.7, "vis_valid_r": 99.2, "gold_r": 95.4, "lrc_pass_r": 97.1}, {"order": 7, "rgb": "assets/31-southkensington/07_rgb.jpg", "disp": "assets/31-southkensington/07_disp.jpg", "mask": "assets/31-southkensington/07_mask.jpg", "seq": "MatchLab/SouthKensington/outdoor/video025/images/left", "frame_idx": 14, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 62.3, "vis_valid_r": 96.1, "gold_r": 94.4, "lrc_pass_r": 95.6}, {"order": 13, "rgb": "assets/31-southkensington/13_rgb.jpg", "disp": "assets/31-southkensington/13_disp.jpg", "mask": "assets/31-southkensington/13_mask.jpg", "seq": "MatchLab/SouthKensington/outdoor/video088/images/left", "frame_idx": 7, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 35.0, "vis_valid_r": 98.7, "gold_r": 96.7, "lrc_pass_r": 97.7}, {"order": 18, "rgb": "assets/31-southkensington/18_rgb.jpg", "disp": "assets/31-southkensington/18_disp.jpg", "mask": "assets/31-southkensington/18_mask.jpg", "seq": "MatchLab/SouthKensington/outdoor/video155/images/left", "frame_idx": 5, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 1.8, "disp_max": 165.2, "vis_valid_r": 98.1, "gold_r": 88.7, "lrc_pass_r": 90.9}, {"order": 24, "rgb": "assets/31-southkensington/24_rgb.jpg", "disp": "assets/31-southkensington/24_disp.jpg", "mask": "assets/31-southkensington/24_mask.jpg", "seq": "MatchLab/SouthKensington/indoor/video032/images/left", "frame_idx": 9, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 7.2, "disp_max": 142.5, "vis_valid_r": 98.9, "gold_r": 89.4, "lrc_pass_r": 90.8}, {"order": 30, "rgb": "assets/31-southkensington/30_rgb.jpg", "disp": "assets/31-southkensington/30_disp.jpg", "mask": "assets/31-southkensington/30_mask.jpg", "seq": "MatchLab/SouthKensington/outdoor/video004/images/left", "frame_idx": 4, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 35.9, "vis_valid_r": 96.7, "gold_r": 95.3, "lrc_pass_r": 95.9}]}, {"rank": 37, "id": "4081577220-realsense-tabletop", "short": "realsense-tabletop", "domain": "机械臂·具身", "desc": "RealSense 桌面物体双目", "passed": 2821, "target_res": "640×480", "work_res": "640×480", "sampling": "stride 1", "sequences": 24, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/4081577220-realsense-tabletop/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/4081577220-realsense-tabletop/", "qa_page": "4081577220-realsense-tabletop/index.html", "samples": [{"order": 1, "rgb": "assets/4081577220-realsense-tabletop/01_rgb.jpg", "disp": "assets/4081577220-realsense-tabletop/01_disp.jpg", "mask": "assets/4081577220-realsense-tabletop/01_mask.jpg", "seq": "Flashkernel/realsense-multicam-tabletop/scene_00001/3362", "frame_idx": 73, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 7.6, "disp_max": 100.8, "vis_valid_r": 89.9, "gold_r": 84.8, "lrc_pass_r": 87.9}, {"order": 7, "rgb": "assets/4081577220-realsense-tabletop/07_rgb.jpg", "disp": "assets/4081577220-realsense-tabletop/07_disp.jpg", "mask": "assets/4081577220-realsense-tabletop/07_mask.jpg", "seq": "Flashkernel/realsense-multicam-tabletop/scene_00003/2343", "frame_idx": 27, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 8.7, "disp_max": 104.0, "vis_valid_r": 93.7, "gold_r": 85.0, "lrc_pass_r": 86.1}, {"order": 13, "rgb": "assets/4081577220-realsense-tabletop/13_rgb.jpg", "disp": "assets/4081577220-realsense-tabletop/13_disp.jpg", "mask": "assets/4081577220-realsense-tabletop/13_mask.jpg", "seq": "Flashkernel/realsense-multicam-tabletop/scene_00004/2343", "frame_idx": 38, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 9.1, "disp_max": 103.5, "vis_valid_r": 95.0, "gold_r": 86.2, "lrc_pass_r": 87.2}, {"order": 18, "rgb": "assets/4081577220-realsense-tabletop/18_rgb.jpg", "disp": "assets/4081577220-realsense-tabletop/18_disp.jpg", "mask": "assets/4081577220-realsense-tabletop/18_mask.jpg", "seq": "Flashkernel/realsense-multicam-tabletop/scene_00004/3362", "frame_idx": 71, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 15.7, "disp_max": 108.9, "vis_valid_r": 92.2, "gold_r": 86.4, "lrc_pass_r": 86.9}, {"order": 24, "rgb": "assets/4081577220-realsense-tabletop/24_rgb.jpg", "disp": "assets/4081577220-realsense-tabletop/24_disp.jpg", "mask": "assets/4081577220-realsense-tabletop/24_mask.jpg", "seq": "Flashkernel/realsense-multicam-tabletop/scene_00005/3365", "frame_idx": 98, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 12.9, "disp_max": 103.7, "vis_valid_r": 92.9, "gold_r": 84.0, "lrc_pass_r": 86.1}, {"order": 30, "rgb": "assets/4081577220-realsense-tabletop/30_rgb.jpg", "disp": "assets/4081577220-realsense-tabletop/30_disp.jpg", "mask": "assets/4081577220-realsense-tabletop/30_mask.jpg", "seq": "Flashkernel/realsense-multicam-tabletop/scene_00006/3395", "frame_idx": 115, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 13.3, "disp_max": 105.2, "vis_valid_r": 91.4, "gold_r": 86.2, "lrc_pass_r": 87.4}]}, {"rank": 38, "id": "511120595-thordata-ego-stereo", "short": "thordata-ego-stereo", "domain": "第一视角 Ego", "desc": "ThorData 第一视角日常双目", "passed": 2440, "target_res": "640×480", "work_res": "640×480", "sampling": "6.5 fps/6.6 fps", "sequences": 3, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/511120595-thordata-ego-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/511120595-thordata-ego-stereo/", "qa_page": "511120595-thordata-ego-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/511120595-thordata-ego-stereo/01_rgb.jpg", "disp": "assets/511120595-thordata-ego-stereo/01_disp.jpg", "mask": "assets/511120595-thordata-ego-stereo/01_mask.jpg", "seq": "thordata/ego-stereo-binocular-video-v1/videos/ego_02.mp4", "frame_idx": 2708, "eff_fps": 6.6, "stride": 4, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 34.8, "disp_max": 103.8, "vis_valid_r": 85.6, "gold_r": 74.1, "lrc_pass_r": 80.6}, {"order": 7, "rgb": "assets/511120595-thordata-ego-stereo/07_rgb.jpg", "disp": "assets/511120595-thordata-ego-stereo/07_disp.jpg", "mask": "assets/511120595-thordata-ego-stereo/07_mask.jpg", "seq": "thordata/ego-stereo-binocular-video-v1/videos/ego_03.mp4", "frame_idx": 700, "eff_fps": 6.6, "stride": 4, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 23.4, "disp_max": 168.0, "vis_valid_r": 85.4, "gold_r": 66.1, "lrc_pass_r": 79.8}, {"order": 13, "rgb": "assets/511120595-thordata-ego-stereo/13_rgb.jpg", "disp": "assets/511120595-thordata-ego-stereo/13_disp.jpg", "mask": "assets/511120595-thordata-ego-stereo/13_mask.jpg", "seq": "thordata/ego-stereo-binocular-video-v1/videos/ego_03.mp4", "frame_idx": 3404, "eff_fps": 6.6, "stride": 4, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 50.4, "disp_max": 143.2, "vis_valid_r": 90.6, "gold_r": 75.5, "lrc_pass_r": 80.2}, {"order": 18, "rgb": "assets/511120595-thordata-ego-stereo/18_rgb.jpg", "disp": "assets/511120595-thordata-ego-stereo/18_disp.jpg", "mask": "assets/511120595-thordata-ego-stereo/18_mask.jpg", "seq": "thordata/ego-stereo-binocular-video-v1/videos/ego_03.mp4", "frame_idx": 3148, "eff_fps": 6.6, "stride": 4, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 50.0, "disp_max": 139.5, "vis_valid_r": 89.7, "gold_r": 74.5, "lrc_pass_r": 80.7}, {"order": 24, "rgb": "assets/511120595-thordata-ego-stereo/24_rgb.jpg", "disp": "assets/511120595-thordata-ego-stereo/24_disp.jpg", "mask": "assets/511120595-thordata-ego-stereo/24_mask.jpg", "seq": "thordata/ego-stereo-binocular-video-v1/videos/ego_04.mp4", "frame_idx": 1824, "eff_fps": 6.5, "stride": 4, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 37.8, "disp_max": 94.3, "vis_valid_r": 89.4, "gold_r": 79.7, "lrc_pass_r": 83.0}, {"order": 30, "rgb": "assets/511120595-thordata-ego-stereo/30_rgb.jpg", "disp": "assets/511120595-thordata-ego-stereo/30_disp.jpg", "mask": "assets/511120595-thordata-ego-stereo/30_mask.jpg", "seq": "thordata/ego-stereo-binocular-video-v1/videos/ego_04.mp4", "frame_idx": 3924, "eff_fps": 6.5, "stride": 4, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 42.9, "disp_max": 111.8, "vis_valid_r": 85.6, "gold_r": 65.1, "lrc_pass_r": 77.2}]}, {"rank": 39, "id": "2581285204-argoverse1-stereo", "short": "argoverse1-stereo", "domain": "自动驾驶·街景", "desc": "Argoverse 1.1 城市车载 1080p 双目", "passed": 2241, "target_res": "1920×1080", "work_res": "960×544", "sampling": "stride 1", "sequences": 58, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/2581285204-argoverse1-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/2581285204-argoverse1-stereo/", "qa_page": "2581285204-argoverse1-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/2581285204-argoverse1-stereo/01_rgb.jpg", "disp": "assets/2581285204-argoverse1-stereo/01_disp.jpg", "mask": "assets/2581285204-argoverse1-stereo/01_mask.jpg", "seq": "rectified_stereo_images_v1.1/test/0f0d7759-fa6e-3296-b52", "frame_idx": 29, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 87.8, "vis_valid_r": 91.9, "gold_r": 87.9, "lrc_pass_r": 91.7}, {"order": 7, "rgb": "assets/2581285204-argoverse1-stereo/07_rgb.jpg", "disp": "assets/2581285204-argoverse1-stereo/07_disp.jpg", "mask": "assets/2581285204-argoverse1-stereo/07_mask.jpg", "seq": "rectified_stereo_images_v1.1/test/764abf69-c7a0-32c3-97f", "frame_idx": 22, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 88.0, "vis_valid_r": 97.3, "gold_r": 93.6, "lrc_pass_r": 94.5}, {"order": 13, "rgb": "assets/2581285204-argoverse1-stereo/13_rgb.jpg", "disp": "assets/2581285204-argoverse1-stereo/13_disp.jpg", "mask": "assets/2581285204-argoverse1-stereo/13_mask.jpg", "seq": "rectified_stereo_images_v1.1/train/10b3a1d8-e56c-38be-aa", "frame_idx": 39, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 2.6, "disp_max": 90.8, "vis_valid_r": 90.7, "gold_r": 82.9, "lrc_pass_r": 93.2}, {"order": 18, "rgb": "assets/2581285204-argoverse1-stereo/18_rgb.jpg", "disp": "assets/2581285204-argoverse1-stereo/18_disp.jpg", "mask": "assets/2581285204-argoverse1-stereo/18_mask.jpg", "seq": "rectified_stereo_images_v1.1/train/273c1883-673a-36bf-b1", "frame_idx": 15, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 47.9, "disp_max": 85.9, "vis_valid_r": 96.3, "gold_r": 90.0, "lrc_pass_r": 94.9}, {"order": 24, "rgb": "assets/2581285204-argoverse1-stereo/24_rgb.jpg", "disp": "assets/2581285204-argoverse1-stereo/24_disp.jpg", "mask": "assets/2581285204-argoverse1-stereo/24_mask.jpg", "seq": "rectified_stereo_images_v1.1/train/45753856-4575-4575-45", "frame_idx": 54, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 106.7, "vis_valid_r": 88.2, "gold_r": 83.2, "lrc_pass_r": 90.1}, {"order": 30, "rgb": "assets/2581285204-argoverse1-stereo/30_rgb.jpg", "disp": "assets/2581285204-argoverse1-stereo/30_disp.jpg", "mask": "assets/2581285204-argoverse1-stereo/30_mask.jpg", "seq": "rectified_stereo_images_v1.1/train/99c45b6e-6fc7-39b8-80", "frame_idx": 19, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 92.2, "vis_valid_r": 90.5, "gold_r": 87.8, "lrc_pass_r": 90.5}]}, {"rank": 40, "id": "1120026783-oxford-radar-robotcar-stereo", "short": "oxford-radar-robotcar-stereo", "domain": "自动驾驶·街景", "desc": "Oxford RobotCar 城区道路双目", "passed": 1589, "target_res": "960×720", "work_res": "960×720", "sampling": "stride 1", "sequences": 1, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/1120026783-oxford-radar-robotcar-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/1120026783-oxford-radar-robotcar-stereo/", "qa_page": "1120026783-oxford-radar-robotcar-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/1120026783-oxford-radar-robotcar-stereo/01_rgb.jpg", "disp": "assets/1120026783-oxford-radar-robotcar-stereo/01_disp.jpg", "mask": "assets/1120026783-oxford-radar-robotcar-stereo/01_mask.jpg", "seq": "oldFruit/oxford_radar/oxford_radar_robotcar_dataset_samp", "frame_idx": 0, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 0.2, "disp_max": 185.8, "vis_valid_r": 93.8, "gold_r": 87.7, "lrc_pass_r": 91.6}, {"order": 7, "rgb": "assets/1120026783-oxford-radar-robotcar-stereo/07_rgb.jpg", "disp": "assets/1120026783-oxford-radar-robotcar-stereo/07_disp.jpg", "mask": "assets/1120026783-oxford-radar-robotcar-stereo/07_mask.jpg", "seq": "oldFruit/oxford_radar/oxford_radar_robotcar_dataset_samp", "frame_idx": 448, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 0.0, "disp_max": 189.4, "vis_valid_r": 94.2, "gold_r": 88.1, "lrc_pass_r": 91.4}, {"order": 13, "rgb": "assets/1120026783-oxford-radar-robotcar-stereo/13_rgb.jpg", "disp": "assets/1120026783-oxford-radar-robotcar-stereo/13_disp.jpg", "mask": "assets/1120026783-oxford-radar-robotcar-stereo/13_mask.jpg", "seq": "oldFruit/oxford_radar/oxford_radar_robotcar_dataset_samp", "frame_idx": 872, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 0.5, "disp_max": 188.1, "vis_valid_r": 93.7, "gold_r": 88.2, "lrc_pass_r": 92.1}, {"order": 18, "rgb": "assets/1120026783-oxford-radar-robotcar-stereo/18_rgb.jpg", "disp": "assets/1120026783-oxford-radar-robotcar-stereo/18_disp.jpg", "mask": "assets/1120026783-oxford-radar-robotcar-stereo/18_mask.jpg", "seq": "oldFruit/oxford_radar/oxford_radar_robotcar_dataset_samp", "frame_idx": 1463, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 0.0, "disp_max": 189.2, "vis_valid_r": 87.4, "gold_r": 78.0, "lrc_pass_r": 89.1}, {"order": 24, "rgb": "assets/1120026783-oxford-radar-robotcar-stereo/24_rgb.jpg", "disp": "assets/1120026783-oxford-radar-robotcar-stereo/24_disp.jpg", "mask": "assets/1120026783-oxford-radar-robotcar-stereo/24_mask.jpg", "seq": "oldFruit/oxford_radar/oxford_radar_robotcar_dataset_samp", "frame_idx": 1920, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 0.0, "disp_max": 189.8, "vis_valid_r": 90.9, "gold_r": 82.2, "lrc_pass_r": 90.0}, {"order": 30, "rgb": "assets/1120026783-oxford-radar-robotcar-stereo/30_rgb.jpg", "disp": "assets/1120026783-oxford-radar-robotcar-stereo/30_disp.jpg", "mask": "assets/1120026783-oxford-radar-robotcar-stereo/30_mask.jpg", "seq": "oldFruit/oxford_radar/oxford_radar_robotcar_dataset_samp", "frame_idx": 2008, "eff_fps": null, "stride": 1, "work_hw": [720, 960], "target_hw": [720, 960], "disp_min": 0.0, "disp_max": 188.0, "vis_valid_r": 90.5, "gold_r": 81.6, "lrc_pass_r": 90.3}]}, {"rank": 41, "id": "3589878637-durlar-stereo", "short": "durlar-stereo", "domain": "自动驾驶·街景", "desc": "DurLAR 长程车载双目", "passed": 1515, "target_res": "1280×720", "work_res": "960×544", "sampling": "stride 1", "sequences": 5, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/3589878637-durlar-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/3589878637-durlar-stereo/", "qa_page": "3589878637-durlar-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/3589878637-durlar-stereo/01_rgb.jpg", "disp": "assets/3589878637-durlar-stereo/01_disp.jpg", "mask": "assets/3589878637-durlar-stereo/01_mask.jpg", "seq": "l1997i/DurLAR_S/DurLAR_20211209_S/image_01/data", "frame_idx": 7, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 54.7, "vis_valid_r": 94.1, "gold_r": 82.8, "lrc_pass_r": 94.0}, {"order": 7, "rgb": "assets/3589878637-durlar-stereo/07_rgb.jpg", "disp": "assets/3589878637-durlar-stereo/07_disp.jpg", "mask": "assets/3589878637-durlar-stereo/07_mask.jpg", "seq": "l1997i/DurLAR_S/DurLAR_20211012_S/image_01/data", "frame_idx": 349, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 1.9, "disp_max": 55.8, "vis_valid_r": 96.0, "gold_r": 90.6, "lrc_pass_r": 95.7}, {"order": 13, "rgb": "assets/3589878637-durlar-stereo/13_rgb.jpg", "disp": "assets/3589878637-durlar-stereo/13_disp.jpg", "mask": "assets/3589878637-durlar-stereo/13_mask.jpg", "seq": "l1997i/DurLAR_S/DurLAR_20210716_S/image_01/data", "frame_idx": 218, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.7, "disp_max": 57.2, "vis_valid_r": 94.6, "gold_r": 89.9, "lrc_pass_r": 95.7}, {"order": 18, "rgb": "assets/3589878637-durlar-stereo/18_rgb.jpg", "disp": "assets/3589878637-durlar-stereo/18_disp.jpg", "mask": "assets/3589878637-durlar-stereo/18_mask.jpg", "seq": "l1997i/DurLAR_S/DurLAR_20211012_S/image_01/data", "frame_idx": 214, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 1.1, "disp_max": 55.2, "vis_valid_r": 96.3, "gold_r": 90.7, "lrc_pass_r": 95.6}, {"order": 24, "rgb": "assets/3589878637-durlar-stereo/24_rgb.jpg", "disp": "assets/3589878637-durlar-stereo/24_disp.jpg", "mask": "assets/3589878637-durlar-stereo/24_mask.jpg", "seq": "l1997i/DurLAR_S/DurLAR_20210901_S/image_01/data", "frame_idx": 197, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 1.4, "disp_max": 56.5, "vis_valid_r": 94.9, "gold_r": 90.8, "lrc_pass_r": 94.2}, {"order": 30, "rgb": "assets/3589878637-durlar-stereo/30_rgb.jpg", "disp": "assets/3589878637-durlar-stereo/30_disp.jpg", "mask": "assets/3589878637-durlar-stereo/30_mask.jpg", "seq": "l1997i/DurLAR_S/DurLAR_20210901_S/image_01/data", "frame_idx": 13, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [720, 1280], "disp_min": 0.0, "disp_max": 56.4, "vis_valid_r": 92.8, "gold_r": 85.5, "lrc_pass_r": 93.2}]}, {"rank": 42, "id": "1286156047-uva-robot-stereo", "short": "uva-robot-stereo", "domain": "移动机器人·SLAM", "desc": "UVA Robot 校园移动机器人双目", "passed": 1251, "target_res": "720×320", "work_res": "720×320", "sampling": "stride 1", "sequences": 10, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/1286156047-uva-robot-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/1286156047-uva-robot-stereo/", "qa_page": "1286156047-uva-robot-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/1286156047-uva-robot-stereo/01_rgb.jpg", "disp": "assets/1286156047-uva-robot-stereo/01_disp.jpg", "mask": "assets/1286156047-uva-robot-stereo/01_mask.jpg", "seq": "uva-cv-lab/StereoWalker/uva_test/3/left", "frame_idx": 23, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 38.3, "vis_valid_r": 93.4, "gold_r": 89.7, "lrc_pass_r": 92.7}, {"order": 7, "rgb": "assets/1286156047-uva-robot-stereo/07_rgb.jpg", "disp": "assets/1286156047-uva-robot-stereo/07_disp.jpg", "mask": "assets/1286156047-uva-robot-stereo/07_mask.jpg", "seq": "uva-cv-lab/StereoWalker/uva_test/2_1/left", "frame_idx": 136, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.2, "disp_max": 29.0, "vis_valid_r": 92.5, "gold_r": 79.9, "lrc_pass_r": 94.7}, {"order": 13, "rgb": "assets/1286156047-uva-robot-stereo/13_rgb.jpg", "disp": "assets/1286156047-uva-robot-stereo/13_disp.jpg", "mask": "assets/1286156047-uva-robot-stereo/13_mask.jpg", "seq": "uva-cv-lab/StereoWalker/uva_test/3/left", "frame_idx": 364, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 39.2, "vis_valid_r": 91.2, "gold_r": 86.5, "lrc_pass_r": 91.8}, {"order": 18, "rgb": "assets/1286156047-uva-robot-stereo/18_rgb.jpg", "disp": "assets/1286156047-uva-robot-stereo/18_disp.jpg", "mask": "assets/1286156047-uva-robot-stereo/18_mask.jpg", "seq": "uva-cv-lab/StereoWalker/uva_test/0_2/left", "frame_idx": 5, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.7, "disp_max": 31.8, "vis_valid_r": 97.1, "gold_r": 94.2, "lrc_pass_r": 96.7}, {"order": 24, "rgb": "assets/1286156047-uva-robot-stereo/24_rgb.jpg", "disp": "assets/1286156047-uva-robot-stereo/24_disp.jpg", "mask": "assets/1286156047-uva-robot-stereo/24_mask.jpg", "seq": "uva-cv-lab/StereoWalker/uva_test/2_1/left", "frame_idx": 73, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.0, "disp_max": 29.7, "vis_valid_r": 96.3, "gold_r": 94.2, "lrc_pass_r": 96.1}, {"order": 30, "rgb": "assets/1286156047-uva-robot-stereo/30_rgb.jpg", "disp": "assets/1286156047-uva-robot-stereo/30_disp.jpg", "mask": "assets/1286156047-uva-robot-stereo/30_mask.jpg", "seq": "uva-cv-lab/StereoWalker/uva_test/1/left", "frame_idx": 536, "eff_fps": null, "stride": 1, "work_hw": [320, 720], "target_hw": [320, 720], "disp_min": 0.5, "disp_max": 29.5, "vis_valid_r": 91.7, "gold_r": 83.1, "lrc_pass_r": 94.2}]}, {"rank": 43, "id": "55-active-event", "short": "active-event", "domain": "多光谱·事件", "desc": "Active-Event 动态事件双目", "passed": 603, "target_res": "640×480", "work_res": "640×480", "sampling": "stride 1", "sequences": 7, "c1_pct": 0.0, "raw_oss": "oss://nsldata/batch1-30m/55-active-event/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/55-active-event/", "qa_page": "55-active-event/index.html", "samples": [{"order": 1, "rgb": "assets/55-active-event/01_rgb.jpg", "disp": "assets/55-active-event/01_disp.jpg", "mask": "assets/55-active-event/01_mask.jpg", "seq": "real_active_DAVIS_stereo_dataset/train/41_indoor_office_", "frame_idx": 116, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 8.5, "disp_max": 33.6, "vis_valid_r": 83.1, "gold_r": 78.2, "lrc_pass_r": 85.9}, {"order": 7, "rgb": "assets/55-active-event/07_rgb.jpg", "disp": "assets/55-active-event/07_disp.jpg", "mask": "assets/55-active-event/07_mask.jpg", "seq": "real_active_DAVIS_stereo_dataset/train/02_indoor_checker", "frame_idx": 24, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 18.8, "disp_max": 74.6, "vis_valid_r": 88.7, "gold_r": 75.9, "lrc_pass_r": 86.5}, {"order": 13, "rgb": "assets/55-active-event/13_rgb.jpg", "disp": "assets/55-active-event/13_disp.jpg", "mask": "assets/55-active-event/13_mask.jpg", "seq": "real_active_DAVIS_stereo_dataset/train/41_indoor_office_", "frame_idx": 110, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 7.5, "disp_max": 27.8, "vis_valid_r": 82.2, "gold_r": 75.6, "lrc_pass_r": 83.5}, {"order": 18, "rgb": "assets/55-active-event/18_rgb.jpg", "disp": "assets/55-active-event/18_disp.jpg", "mask": "assets/55-active-event/18_mask.jpg", "seq": "real_active_DAVIS_stereo_dataset/train/82_outdoor_deer/l", "frame_idx": 60, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 9.5, "disp_max": 36.8, "vis_valid_r": 87.9, "gold_r": 78.2, "lrc_pass_r": 87.8}, {"order": 24, "rgb": "assets/55-active-event/24_rgb.jpg", "disp": "assets/55-active-event/24_disp.jpg", "mask": "assets/55-active-event/24_mask.jpg", "seq": "real_active_DAVIS_stereo_dataset/train/82_outdoor_deer/l", "frame_idx": 18, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 3.2, "disp_max": 30.5, "vis_valid_r": 82.8, "gold_r": 73.7, "lrc_pass_r": 86.6}, {"order": 30, "rgb": "assets/55-active-event/30_rgb.jpg", "disp": "assets/55-active-event/30_disp.jpg", "mask": "assets/55-active-event/30_mask.jpg", "seq": "real_active_DAVIS_stereo_dataset/train/82_outdoor_deer/l", "frame_idx": 89, "eff_fps": null, "stride": 1, "work_hw": [480, 640], "target_hw": [480, 640], "disp_min": 2.1, "disp_max": 25.7, "vis_valid_r": 89.8, "gold_r": 80.6, "lrc_pass_r": 94.0}]}, {"rank": 44, "id": "48-svd-spatial-video", "short": "svd-spatial-video", "domain": "动态 4D", "desc": "SVD Spatial Video 空间视频双目", "passed": 512, "target_res": "1920×1080", "work_res": "960×544", "sampling": "6 fps", "sequences": 58, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/48-svd-spatial-video/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/48-svd-spatial-video/", "qa_page": "48-svd-spatial-video/index.html", "samples": [{"order": 1, "rgb": "assets/48-svd-spatial-video/01_rgb.jpg", "disp": "assets/48-svd-spatial-video/01_disp.jpg", "mask": "assets/48-svd-spatial-video/01_mask.jpg", "seq": "split/0001_LEFT.mp4", "frame_idx": 35, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 111.2, "vis_valid_r": 90.2, "gold_r": 80.8, "lrc_pass_r": 94.8}, {"order": 7, "rgb": "assets/48-svd-spatial-video/07_rgb.jpg", "disp": "assets/48-svd-spatial-video/07_disp.jpg", "mask": "assets/48-svd-spatial-video/07_mask.jpg", "seq": "split/0025_LEFT.mp4", "frame_idx": 130, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 21.5, "disp_max": 297.2, "vis_valid_r": 89.0, "gold_r": 69.1, "lrc_pass_r": 87.7}, {"order": 13, "rgb": "assets/48-svd-spatial-video/13_rgb.jpg", "disp": "assets/48-svd-spatial-video/13_disp.jpg", "mask": "assets/48-svd-spatial-video/13_mask.jpg", "seq": "split/0038_LEFT.mp4", "frame_idx": 80, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 6.5, "disp_max": 51.1, "vis_valid_r": 82.7, "gold_r": 77.2, "lrc_pass_r": 85.7}, {"order": 18, "rgb": "assets/48-svd-spatial-video/18_rgb.jpg", "disp": "assets/48-svd-spatial-video/18_disp.jpg", "mask": "assets/48-svd-spatial-video/18_mask.jpg", "seq": "split/0048_LEFT.mp4", "frame_idx": 10, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 29.8, "vis_valid_r": 83.7, "gold_r": 70.7, "lrc_pass_r": 91.7}, {"order": 24, "rgb": "assets/48-svd-spatial-video/24_rgb.jpg", "disp": "assets/48-svd-spatial-video/24_disp.jpg", "mask": "assets/48-svd-spatial-video/24_mask.jpg", "seq": "split/0060_LEFT.mp4", "frame_idx": 110, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 23.4, "disp_max": 86.0, "vis_valid_r": 91.6, "gold_r": 78.5, "lrc_pass_r": 90.4}, {"order": 30, "rgb": "assets/48-svd-spatial-video/30_rgb.jpg", "disp": "assets/48-svd-spatial-video/30_disp.jpg", "mask": "assets/48-svd-spatial-video/30_mask.jpg", "seq": "split/0074_LEFT.mp4", "frame_idx": 105, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 41.5, "disp_max": 160.9, "vis_valid_r": 90.3, "gold_r": 71.7, "lrc_pass_r": 90.4}]}, {"rank": 45, "id": "949398777-apac-egocentric-stereo", "short": "apac-egocentric-stereo", "domain": "第一视角 Ego", "desc": "APAC Egocentric 第一视角双目", "passed": 296, "target_res": "1920×1080", "work_res": "960×544", "sampling": "6 fps", "sequences": 10, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/949398777-apac-egocentric-stereo/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/949398777-apac-egocentric-stereo/", "qa_page": "949398777-apac-egocentric-stereo/index.html", "samples": [{"order": 1, "rgb": "assets/949398777-apac-egocentric-stereo/01_rgb.jpg", "disp": "assets/949398777-apac-egocentric-stereo/01_disp.jpg", "mask": "assets/949398777-apac-egocentric-stereo/01_mask.jpg", "seq": "/stereo-camera", "frame_idx": 495, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 58.2, "disp_max": 422.9, "vis_valid_r": 89.2, "gold_r": 76.6, "lrc_pass_r": 86.0}, {"order": 7, "rgb": "assets/949398777-apac-egocentric-stereo/07_rgb.jpg", "disp": "assets/949398777-apac-egocentric-stereo/07_disp.jpg", "mask": "assets/949398777-apac-egocentric-stereo/07_mask.jpg", "seq": "/stereo-camera", "frame_idx": 1195, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 78.7, "disp_max": 382.3, "vis_valid_r": 86.0, "gold_r": 69.8, "lrc_pass_r": 78.0}, {"order": 13, "rgb": "assets/949398777-apac-egocentric-stereo/13_rgb.jpg", "disp": "assets/949398777-apac-egocentric-stereo/13_disp.jpg", "mask": "assets/949398777-apac-egocentric-stereo/13_mask.jpg", "seq": "/stereo-camera", "frame_idx": 195, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 85.7, "disp_max": 374.9, "vis_valid_r": 85.8, "gold_r": 66.9, "lrc_pass_r": 76.5}, {"order": 18, "rgb": "assets/949398777-apac-egocentric-stereo/18_rgb.jpg", "disp": "assets/949398777-apac-egocentric-stereo/18_disp.jpg", "mask": "assets/949398777-apac-egocentric-stereo/18_mask.jpg", "seq": "/stereo-camera", "frame_idx": 1335, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 43.9, "disp_max": 228.7, "vis_valid_r": 90.3, "gold_r": 77.0, "lrc_pass_r": 84.0}, {"order": 24, "rgb": "assets/949398777-apac-egocentric-stereo/24_rgb.jpg", "disp": "assets/949398777-apac-egocentric-stereo/24_disp.jpg", "mask": "assets/949398777-apac-egocentric-stereo/24_mask.jpg", "seq": "/stereo-camera", "frame_idx": 715, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 51.3, "disp_max": 324.9, "vis_valid_r": 86.8, "gold_r": 78.1, "lrc_pass_r": 83.8}, {"order": 30, "rgb": "assets/949398777-apac-egocentric-stereo/30_rgb.jpg", "disp": "assets/949398777-apac-egocentric-stereo/30_disp.jpg", "mask": "assets/949398777-apac-egocentric-stereo/30_mask.jpg", "seq": "/stereo-camera", "frame_idx": 205, "eff_fps": 6.0, "stride": 5, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 136.0, "disp_max": 466.5, "vis_valid_r": 83.3, "gold_r": 69.5, "lrc_pass_r": 78.0}]}, {"rank": 46, "id": "1222700502-lost-and-found", "short": "lost-and-found", "domain": "自动驾驶·街景", "desc": "Lost & Found 路面小障碍物双目", "passed": 147, "target_res": "1920×1080", "work_res": "960×544", "sampling": "stride 1", "sequences": 12, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/1222700502-lost-and-found/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/1222700502-lost-and-found/", "qa_page": "1222700502-lost-and-found/index.html", "samples": [{"order": 1, "rgb": "assets/1222700502-lost-and-found/01_rgb.jpg", "disp": "assets/1222700502-lost-and-found/01_disp.jpg", "mask": "assets/1222700502-lost-and-found/01_mask.jpg", "seq": "leftImg8bit/test/02_Hanns_Klemm_Str_44", "frame_idx": 7, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 436.6, "vis_valid_r": 85.4, "gold_r": 80.0, "lrc_pass_r": 84.6}, {"order": 7, "rgb": "assets/1222700502-lost-and-found/07_rgb.jpg", "disp": "assets/1222700502-lost-and-found/07_disp.jpg", "mask": "assets/1222700502-lost-and-found/07_mask.jpg", "seq": "leftImg8bit/test/04_Maurener_Weg_8", "frame_idx": 237, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 490.5, "vis_valid_r": 82.7, "gold_r": 77.5, "lrc_pass_r": 82.3}, {"order": 13, "rgb": "assets/1222700502-lost-and-found/13_rgb.jpg", "disp": "assets/1222700502-lost-and-found/13_disp.jpg", "mask": "assets/1222700502-lost-and-found/13_mask.jpg", "seq": "leftImg8bit/train/01_Hanns_Klemm_Str_45", "frame_idx": 50, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 1.6, "disp_max": 474.7, "vis_valid_r": 83.6, "gold_r": 76.7, "lrc_pass_r": 84.3}, {"order": 18, "rgb": "assets/1222700502-lost-and-found/18_rgb.jpg", "disp": "assets/1222700502-lost-and-found/18_disp.jpg", "mask": "assets/1222700502-lost-and-found/18_mask.jpg", "seq": "leftImg8bit/train/03_Hanns_Klemm_Str_19", "frame_idx": 75, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 1.6, "disp_max": 515.6, "vis_valid_r": 89.8, "gold_r": 86.2, "lrc_pass_r": 87.8}, {"order": 24, "rgb": "assets/1222700502-lost-and-found/24_rgb.jpg", "disp": "assets/1222700502-lost-and-found/24_disp.jpg", "mask": "assets/1222700502-lost-and-found/24_mask.jpg", "seq": "leftImg8bit/train/10_Schlossberg_9", "frame_idx": 84, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 0.0, "disp_max": 431.5, "vis_valid_r": 86.9, "gold_r": 81.3, "lrc_pass_r": 86.4}, {"order": 30, "rgb": "assets/1222700502-lost-and-found/30_rgb.jpg", "disp": "assets/1222700502-lost-and-found/30_disp.jpg", "mask": "assets/1222700502-lost-and-found/30_mask.jpg", "seq": "leftImg8bit/train/14_Otto_Lilienthal_Str_24", "frame_idx": 30, "eff_fps": null, "stride": 1, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 2.4, "disp_max": 507.4, "vis_valid_r": 85.5, "gold_r": 78.8, "lrc_pass_r": 84.4}]}, {"rank": 47, "id": "69-princeton365", "short": "princeton365", "domain": "第一视角 Ego", "desc": "Princeton365 室内外手持双目", "passed": 82, "target_res": "1920×1080", "work_res": "960×544", "sampling": "6 fps", "sequences": 1, "c1_pct": 100.0, "raw_oss": "oss://nsldata/batch1-30m/69-princeton365/", "label_oss": "oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/69-princeton365/", "qa_page": "69-princeton365/index.html", "samples": [{"order": 1, "rgb": "assets/69-princeton365/01_rgb.jpg", "disp": "assets/69-princeton365/01_disp.jpg", "mask": "assets/69-princeton365/01_mask.jpg", "seq": "princeton-vl/princeton365/validation/000015/new_scanning", "frame_idx": 10, "eff_fps": 6.0, "stride": 10, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 51.0, "disp_max": 311.7, "vis_valid_r": 90.1, "gold_r": 81.5, "lrc_pass_r": 86.3}, {"order": 7, "rgb": "assets/69-princeton365/07_rgb.jpg", "disp": "assets/69-princeton365/07_disp.jpg", "mask": "assets/69-princeton365/07_mask.jpg", "seq": "princeton-vl/princeton365/validation/000015/new_scanning", "frame_idx": 180, "eff_fps": 6.0, "stride": 10, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 50.0, "disp_max": 296.8, "vis_valid_r": 90.6, "gold_r": 82.0, "lrc_pass_r": 86.9}, {"order": 13, "rgb": "assets/69-princeton365/13_rgb.jpg", "disp": "assets/69-princeton365/13_disp.jpg", "mask": "assets/69-princeton365/13_mask.jpg", "seq": "princeton-vl/princeton365/validation/000015/new_scanning", "frame_idx": 520, "eff_fps": 6.0, "stride": 10, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 67.5, "disp_max": 444.4, "vis_valid_r": 88.0, "gold_r": 68.1, "lrc_pass_r": 75.6}, {"order": 18, "rgb": "assets/69-princeton365/18_rgb.jpg", "disp": "assets/69-princeton365/18_disp.jpg", "mask": "assets/69-princeton365/18_mask.jpg", "seq": "princeton-vl/princeton365/validation/000015/new_scanning", "frame_idx": 1360, "eff_fps": 6.0, "stride": 10, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 75.5, "disp_max": 461.7, "vis_valid_r": 92.3, "gold_r": 78.8, "lrc_pass_r": 84.3}, {"order": 24, "rgb": "assets/69-princeton365/24_rgb.jpg", "disp": "assets/69-princeton365/24_disp.jpg", "mask": "assets/69-princeton365/24_mask.jpg", "seq": "princeton-vl/princeton365/validation/000015/new_scanning", "frame_idx": 1540, "eff_fps": 6.0, "stride": 10, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 54.4, "disp_max": 395.1, "vis_valid_r": 94.1, "gold_r": 81.4, "lrc_pass_r": 86.2}, {"order": 30, "rgb": "assets/69-princeton365/30_rgb.jpg", "disp": "assets/69-princeton365/30_disp.jpg", "mask": "assets/69-princeton365/30_mask.jpg", "seq": "princeton-vl/princeton365/validation/000015/new_scanning", "frame_idx": 1720, "eff_fps": 6.0, "stride": 10, "work_hw": [544, 960], "target_hw": [1080, 1920], "disp_min": 44.8, "disp_max": 216.8, "vis_valid_r": 93.5, "gold_r": 88.5, "lrc_pass_r": 91.5}]}]};
+const DS_MAP = Object.fromEntries(CATALOG.datasets.map(d => [d.id, d]));
+
+let currentDsId = CATALOG.featured_ids[0];
+let currentSampleIdx = 0;
+let zoomLevel = 1;
+let panX = 0, panY = 0;
+let isDragging = false, dragStartX = 0, dragStartY = 0;
+
+function fmtNum(n) {
+  return n == null ? "—" : Number(n).toLocaleString("en-US");
+}
+
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = "已复制 ✓";
+    btn.classList.add("copied");
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.classList.remove("copied");
+    }, 1400);
+  }
+}
+
+// Static copy buttons
+document.querySelectorAll(".btn-copy[data-copy]").forEach(btn => {
+  btn.addEventListener("click", () => copyText(btn.dataset.copy, btn));
+});
+document.getElementById("copyCodeBtn").addEventListener("click", function() {
+  copyText(document.getElementById("codeSnippet").innerText, this);
+});
+
+// Zoom & Pan (synchronized across 3 tiles)
+const stageEl = document.getElementById("sampleStage");
+const stageImgs = [
+  document.getElementById("imgRgb"),
+  document.getElementById("imgDisp"),
+  document.getElementById("imgMask"),
+];
+
+function applyTransform() {
+  const maxPan = (zoomLevel - 1) * 50;
+  panX = Math.max(-maxPan, Math.min(maxPan, panX));
+  panY = Math.max(-maxPan, Math.min(maxPan, panY));
+  const t = zoomLevel === 1 ? "" : `scale(${zoomLevel}) translate(${panX / zoomLevel}%, ${panY / zoomLevel}%)`;
+  stageImgs.forEach(img => img.style.transform = t);
+  stageEl.classList.toggle("zoomed", zoomLevel > 1);
+}
+
+document.querySelectorAll("#zoomSeg button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    zoomLevel = Number(btn.dataset.zoom);
+    if (zoomLevel === 1) { panX = 0; panY = 0; }
+    document.querySelectorAll("#zoomSeg button").forEach(b => b.classList.toggle("active", b === btn));
+    applyTransform();
+  });
+});
+
+stageEl.querySelectorAll(".tile").forEach(tile => {
+  tile.addEventListener("pointerdown", e => {
+    if (zoomLevel <= 1) return;
+    isDragging = true;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    stageEl.classList.add("dragging");
+    tile.setPointerCapture(e.pointerId);
+  });
+  tile.addEventListener("pointermove", e => {
+    if (!isDragging) return;
+    const rect = tile.getBoundingClientRect();
+    panX += ((e.clientX - dragStartX) / rect.width) * 100;
+    panY += ((e.clientY - dragStartY) / rect.height) * 100;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    applyTransform();
+  });
+  const stopDrag = () => {
+    isDragging = false;
+    stageEl.classList.remove("dragging");
+  };
+  tile.addEventListener("pointerup", stopDrag);
+  tile.addEventListener("pointercancel", stopDrag);
+});
+
+// Populate Featured Seg + All-47 Select
+const featuredSeg = document.getElementById("featuredSeg");
+CATALOG.featured_ids.forEach(id => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.dataset.id = id;
+  btn.textContent = CATALOG.featured_labels[id] || id;
+  btn.addEventListener("click", () => selectDataset(id, 0));
+  featuredSeg.appendChild(btn);
+});
+
+const allSel = document.getElementById("allDatasetSelect");
+CATALOG.datasets.forEach(d => {
+  const opt = document.createElement("option");
+  opt.value = d.id;
+  opt.textContent = `#${d.rank} ${d.id} (${fmtNum(d.passed)} 帧 · ${d.target_res})`;
+  allSel.appendChild(opt);
+});
+allSel.addEventListener("change", () => selectDataset(allSel.value, 0));
+
+function renderSampleButtons(ds) {
+  const seg = document.getElementById("sampleIdxSeg");
+  seg.innerHTML = "";
+  ds.samples.forEach((sp, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = `样片 ${i + 1}`;
+    if (i === currentSampleIdx) btn.classList.add("active");
+    btn.addEventListener("click", () => {
+      currentSampleIdx = i;
+      renderStage();
+    });
+    seg.appendChild(btn);
+  });
+}
+
+function selectDataset(id, sIdx = 0, scroll = false) {
+  if (!DS_MAP[id]) return;
+  currentDsId = id;
+  currentSampleIdx = Math.min(sIdx, Math.max(0, DS_MAP[id].samples.length - 1));
+  allSel.value = id;
+  featuredSeg.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.id === id));
+  renderStage();
+  if (scroll) {
+    document.getElementById("samples").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function renderStage() {
+  const ds = DS_MAP[currentDsId];
+  const sp = ds.samples[currentSampleIdx] || ds.samples[0];
+  renderSampleButtons(ds);
+
+  document.getElementById("stageTitle").textContent = `${ds.id} · ${ds.desc}`;
+  const seqStr = ds.sequences ? ` · ${fmtNum(ds.sequences)} 序列` : "";
+  document.getElementById("stageMeta").textContent =
+    `通过帧 ${fmtNum(ds.passed)} · ${ds.work_res} → ${ds.target_res} · ${ds.sampling}${seqStr}`;
+
+  if (sp) {
+    document.getElementById("imgRgb").src = sp.rgb;
+    document.getElementById("imgDisp").src = sp.disp;
+    document.getElementById("imgMask").src = sp.mask;
+
+    const frameTag = sp.frame_idx != null ? `Frame #${sp.frame_idx}` : `Sample #${sp.order}`;
+    document.getElementById("chipRgb").textContent = `${frameTag} · ${ds.target_res}`;
+    document.getElementById("chipDisp").textContent =
+      sp.disp_min != null ? `disp p2–p98: ${sp.disp_min}–${sp.disp_max} px` : "Pure-FS disp_u16 / 64";
+    const qcParts = [];
+    if (sp.vis_valid_r != null) qcParts.push(`vis_valid ${sp.vis_valid_r}%`);
+    if (sp.gold_r != null) qcParts.push(`GOLD ${sp.gold_r}%`);
+    if (sp.lrc_pass_r != null) qcParts.push(`LRC ${sp.lrc_pass_r}%`);
+    document.getElementById("chipMask").textContent = qcParts.join(" · ") || "V3.3.1 Passed";
+  }
+
+  renderAll6Drawer(ds);
+  document.getElementById("copyStageOss").onclick = function() {
+    copyText(ds.label_oss, this);
+  };
+}
+
+// Render 6-Card Multi-Domain Visual Strip
+const stripGrid = document.getElementById("stripGrid");
+CATALOG.strip_ids.forEach(id => {
+  const ds = DS_MAP[id];
+  if (!ds || !ds.samples.length) return;
+  const sp = ds.samples[0];
+  const card = document.createElement("div");
+  card.className = "strip-card";
+  card.innerHTML = `
+    <div class="strip-imgs">
+      <img src="${sp.rgb}" alt="${ds.id} RGB" loading="lazy">
+      <img src="${sp.disp}" alt="${ds.id} Disparity" loading="lazy">
+    </div>
+    <div class="strip-body">
+      <div class="strip-top">
+        <span class="strip-name">${CATALOG.featured_labels[id] || ds.short}</span>
+        <span class="strip-passed">${fmtNum(ds.passed)} 帧</span>
+      </div>
+      <div class="strip-sub">${ds.domain} · ${ds.target_res} · ${ds.desc}</div>
+    </div>
+  `;
+  card.addEventListener("click", () => selectDataset(id, 0, true));
+  stripGrid.appendChild(card);
+});
+
+// Full 47-Dataset Directory Table with Search + Filters
+let filterRes = "ALL";
+let filterDom = "ALL";
+let filterQuery = "";
+
+function renderCatalog() {
+  const tbody = document.getElementById("catBody");
+  const q = filterQuery.trim().toLowerCase();
+  const matched = CATALOG.datasets.filter(d => {
+    if (filterRes !== "ALL" && d.target_res !== filterRes) return false;
+    if (filterDom !== "ALL" && d.domain !== filterDom) return false;
+    if (q && !(d.id.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || d.domain.toLowerCase().includes(q) || d.label_oss.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  tbody.innerHTML = matched.map(d => {
+    const seqTxt = d.sequences ? ` · ${fmtNum(d.sequences)} seq` : "";
+    return `
+      <tr>
+        <td class="mono" style="color:var(--ink-3)">${d.rank}</td>
+        <td>
+          <div><strong style="color:var(--ink)">${d.id}</strong></div>
+          <div style="font-size:11.5px;color:var(--ink-3)">${d.desc}</div>
+          <span class="badge-domain">${d.domain}</span>
+        </td>
+        <td class="mono">${d.work_res} → <strong style="color:var(--ink)">${d.target_res}</strong></td>
+        <td class="mono" style="font-size:12px;white-space:nowrap">
+          <div>${d.sampling}</div>
+          ${d.sequences ? `<div style="font-size:11px;color:var(--ink-3)">${fmtNum(d.sequences)} 序列</div>` : ""}
+        </td>
+        <td class="num clay">${fmtNum(d.passed)}</td>
+        <td>
+          <div class="oss-cell" style="max-width:none">
+            <span class="mono" style="font-size:11.5px;color:var(--ink)" title="完整路径: ${d.label_oss}">v2_seq/${d.id}/</span>
+            <button type="button" class="mini-btn" data-copy-oss="${d.label_oss}">复制完整 OSS</button>
+          </div>
+          <div style="font-size:10.5px;color:var(--ink-3);font-family:var(--mono);margin-top:2px" title="原始输入: ${d.raw_oss}">原: ${d.raw_oss.replace('oss://nsldata/batch1-30m/', '')}</div>
+        </td>
+        <td style="white-space:nowrap">
+          <button type="button" class="mini-btn" data-preview="${d.id}">看样片 (6帧)</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  tbody.querySelectorAll("[data-copy-oss]").forEach(btn => {
+    btn.addEventListener("click", () => copyText(btn.dataset.copyOss, btn));
+  });
+  tbody.querySelectorAll("[data-preview]").forEach(btn => {
+    btn.addEventListener("click", () => selectDataset(btn.dataset.preview, 0, true));
+  });
+
+  const subPassed = matched.reduce((acc, d) => acc + d.passed, 0);
+  document.getElementById("catCountNote").textContent = `显示 ${matched.length} / ${CATALOG.total_datasets} 个数据集`;
+  document.getElementById("catFootLabel").textContent =
+    matched.length === CATALOG.total_datasets
+      ? `全部 47 个数据集有效通过帧总计（仅统计通过帧）`
+      : `当前筛选 ${matched.length} 个数据集小计（占总通过帧 ${(subPassed / CATALOG.total_passed * 100).toFixed(1)}%）`;
+  document.getElementById("catFootPassed").textContent = fmtNum(subPassed);
+}
+
+document.getElementById("catSearch").addEventListener("input", e => {
+  filterQuery = e.target.value;
+  renderCatalog();
+});
+document.querySelectorAll("#resFilterSeg button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    filterRes = btn.dataset.res;
+    document.querySelectorAll("#resFilterSeg button").forEach(b => b.classList.toggle("active", b === btn));
+    renderCatalog();
+  });
+});
+document.querySelectorAll("#domainFilterSeg button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    filterDom = btn.dataset.dom;
+    document.querySelectorAll("#domainFilterSeg button").forEach(b => b.classList.toggle("active", b === btn));
+    renderCatalog();
+  });
+});
+
+
+let all6Open = false;
+function renderAll6Drawer(ds) {
+  const title = document.getElementById("all6Title");
+  const grid = document.getElementById("all6Grid");
+  if (!title || !grid) return;
+  title.textContent = `${ds.id} · 全部 ${ds.samples.length} 帧样片（左图 / 视差 / 掩码）`;
+  grid.innerHTML = ds.samples.map((sp, i) => `
+    <div style="border:1px solid ${i === currentSampleIdx ? 'var(--clay)' : 'var(--line)'};border-radius:8px;overflow:hidden;cursor:pointer;background:#fff" data-sidx="${i}">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;background:var(--stage);padding:2px">
+        <img src="${sp.rgb}" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block" loading="lazy">
+        <img src="${sp.disp}" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block" loading="lazy">
+        <img src="${sp.mask}" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block" loading="lazy">
+      </div>
+      <div style="padding:5px 8px;font-size:11px;font-family:var(--mono);color:var(--ink-2);display:flex;justify-content:space-between">
+        <span>样片 ${i + 1}${sp.frame_idx != null ? ' · #' + sp.frame_idx : ''}</span>
+        <span style="color:var(--clay)">${sp.vis_valid_r != null ? 'vis ' + sp.vis_valid_r + '%' : ''}</span>
+      </div>
+    </div>
+  `).join("");
+  grid.querySelectorAll("[data-sidx]").forEach(el => {
+    el.addEventListener("click", () => {
+      currentSampleIdx = Number(el.dataset.sidx);
+      renderStage();
+      document.getElementById("sampleStageFig").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+}
+document.getElementById("toggleAll6Btn").addEventListener("click", function() {
+  all6Open = !all6Open;
+  document.getElementById("all6Drawer").style.display = all6Open ? "block" : "none";
+  this.textContent = all6Open ? "收起 6 帧总览 ▴" : "展开本库 6 帧总览 ▾";
+});
+
+// Init
+selectDataset(currentDsId, 0);
+renderCatalog();
+</script>
+</body>
+</html>
