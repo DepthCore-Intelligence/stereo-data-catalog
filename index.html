@@ -774,6 +774,7 @@ footer.col {
       <a href="#spec">数据设置</a>
       <a href="#samples">标注样片</a>
       <a href="#catalog">47 库清单</a>
+      <a href="sam31-sky-demo/">SAM 3.1 天空对比</a>
     </nav>
   </header>
 
@@ -782,7 +783,7 @@ footer.col {
     <h1>真实双目深度伪标签数据集</h1>
     <p class="lead">
       <b>基于 Pure-FS 管线（V3.3.1 @ 0.82）在 80 张 RTX PRO 5000 上完成全量生产标注，所有通过帧均已不可变落盘至杭州 OSS。</b>
-      本页汇总 <code>v2_seq / r3</code> 正式配方下全部 47 个真实双目数据集的存储目录、编码格式、过滤与抽帧设置、实标样片，以及<strong>仅统计质检通过帧</strong>的有效数据规模，便于训练与评测团队开箱直接接入。
+      本页汇总 <code>v2_seq / r3</code> 正式配方下全部 47 个真实双目数据集的存储目录（含 100% 逐字节对齐补齐的 <code>v2_seq_right/</code> 右目侧车分片）、编码格式、过滤与抽帧设置、实标样片，以及<strong>仅统计质检通过帧</strong>的有效数据规模，可直接用于双目匹配与单目/视频深度训练。
     </p>
 
     <div class="kpi-strip">
@@ -798,8 +799,8 @@ footer.col {
       </div>
       <div class="kpi-card">
         <div class="kpi-label">有效落盘容量</div>
-        <div class="kpi-val">7.12 TB</div>
-        <div class="kpi-sub">29,139 个 WebDataset Shards</div>
+        <div class="kpi-val">9.43 TB</div>
+        <div class="kpi-sub">7.12 TB 主包 + 2.31 TB 右目侧车</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">输出分辨率档位</div>
@@ -832,6 +833,11 @@ footer.col {
         <button class="btn-copy" data-copy="oss://nsldata/batch1-30m/prod-labels-v331/v2_seq/<dataset_id>/shards/<task_id>/part-000000.tar">复制</button>
       </div>
       <div class="path-row">
+        <div class="path-k">右目侧车目录（100% 对齐）<small>29,139 分片 · 与 v2_seq 一一对应</small></div>
+        <div class="path-v">oss://nsldata/batch1-30m/prod-labels-v331/v2_seq_right/&lt;dataset_id&gt;/shards/&lt;task_id&gt;/part-000000.tar</div>
+        <button class="btn-copy" data-copy="oss://nsldata/batch1-30m/prod-labels-v331/v2_seq_right/<dataset_id>/shards/<task_id>/part-000000.tar">复制</button>
+      </div>
+      <div class="path-row">
         <div class="path-k">权威 r3 任务清单<small>15,560 tasks · 47 库</small></div>
         <div class="path-v">oss://nsldata/batch1-30m/prod-labels-v331/_manifest/tasks_v2_seq_r3.jsonl</div>
         <button class="btn-copy" data-copy="oss://nsldata/batch1-30m/prod-labels-v331/_manifest/tasks_v2_seq_r3.jsonl">复制</button>
@@ -860,13 +866,18 @@ footer.col {
         <tbody>
           <tr>
             <td class="mono">&lt;key&gt;.left.jpg</td>
-            <td style="white-space:nowrap">RGB JPEG</td>
-            <td>校正后左目图像，已按目标 <code>target_hw</code> 裁切缩放</td>
+            <td style="white-space:nowrap">RGB JPEG (q95)</td>
+            <td>主分片（<code>v2_seq/</code>）：校正后左目图像，已按目标 <code>target_hw</code> 裁切缩放</td>
+          </tr>
+          <tr>
+            <td class="mono">&lt;key&gt;.right.jpg</td>
+            <td style="white-space:nowrap">RGB JPEG (q95)</td>
+            <td>右目侧车（<code>v2_seq_right/</code> 同名 <code>part-*.tar</code>）：与左目逐像素极线对齐的右目图像</td>
           </tr>
           <tr class="highlight">
             <td class="mono">&lt;key&gt;.disp_u16.png</td>
             <td style="white-space:nowrap">16-bit 无损 PNG</td>
-            <td>像素视差 <code>disp_px = uint16.astype(float32) / 64.0</code>（<code>0</code> 表示无效像素）</td>
+            <td>像素视差 <code>disp_px = uint16.astype(float32) / 64.0</code>（<code>0</code> 为合法 <code>0.00 px</code> 无穷远视差；是否监督以 <code>mask_u8</code> 为准）</td>
           </tr>
           <tr>
             <td class="mono">&lt;key&gt;.mask_u8.png</td>
@@ -874,7 +885,7 @@ footer.col {
             <td>四级质量掩码：<code>GOLD=0</code> · <code>SILVER=64</code> · <code>IGNORE=128</code> · <code>OCC_NEG=255</code></td>
           </tr>
           <tr>
-            <td class="mono">&lt;key&gt;.json</td>
+            <td class="mono">&lt;key&gt;.meta.json</td>
             <td style="white-space:nowrap">UTF-8 JSON</td>
             <td><code>sequence_id</code>、<code>frame_idx</code>、<code>timestamp_sec</code>、<code>effective_fps</code>、<code>target_fx_px</code>、<code>crop_box</code> 与全量 QC 指标</td>
           </tr>
@@ -882,11 +893,12 @@ footer.col {
       </table>
       <pre class="snippet" id="codeSnippet"><span class="kw">import</span> cv2, json, tarfile, numpy <span class="kw">as</span> np
 
-<span class="kw">with</span> tarfile.open(<span class="st">"part-000000.tar"</span>, <span class="st">"r"</span>) <span class="kw">as</span> tf:
-    rgb  = cv2.imdecode(np.frombuffer(tf.extractfile(key + <span class="st">".left.jpg"</span>).read(), np.uint8), cv2.IMREAD_COLOR)
-    disp = cv2.imdecode(np.frombuffer(tf.extractfile(key + <span class="st">".disp_u16.png"</span>).read(), np.uint8), cv2.IMREAD_UNCHANGED).astype(np.float32) / <span class="st">64.0</span>
-    mask = cv2.imdecode(np.frombuffer(tf.extractfile(key + <span class="st">".mask_u8.png"</span>).read(), np.uint8), cv2.IMREAD_UNCHANGED)
-    meta = json.loads(tf.extractfile(key + <span class="st">".json"</span>).read())
+<span class="kw">with</span> tarfile.open(<span class="st">"v2_seq/.../part-000000.tar"</span>, <span class="st">"r"</span>) <span class="kw">as</span> tf_l,      tarfile.open(<span class="st">"v2_seq_right/.../part-000000.tar"</span>, <span class="st">"r"</span>) <span class="kw">as</span> tf_r:
+    left  = cv2.imdecode(np.frombuffer(tf_l.extractfile(key + <span class="st">".left.jpg"</span>).read(), np.uint8), cv2.IMREAD_COLOR)
+    right = cv2.imdecode(np.frombuffer(tf_r.extractfile(key + <span class="st">".right.jpg"</span>).read(), np.uint8), cv2.IMREAD_COLOR)
+    disp  = cv2.imdecode(np.frombuffer(tf_l.extractfile(key + <span class="st">".disp_u16.png"</span>).read(), np.uint8), cv2.IMREAD_UNCHANGED).astype(np.float32) / <span class="st">64.0</span>
+    mask  = cv2.imdecode(np.frombuffer(tf_l.extractfile(key + <span class="st">".mask_u8.png"</span>).read(), np.uint8), cv2.IMREAD_UNCHANGED)
+    meta  = json.loads(tf_l.extractfile(key + <span class="st">".meta.json"</span>).read())
     <span class="cm"># mask 编码: GOLD=0 (高置信监督), SILVER=64 (次置信监督), IGNORE=128 (忽略), OCC_NEG=255 (遮挡负样本)</span>
     valid_supervision = (mask == 0) | (mask == 64)</pre>
     </div>
